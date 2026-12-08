@@ -843,7 +843,9 @@
                     hydrateImmichInputs();
             hydrateAlbumShareInputs();
             hydrateGitHubFolderInputs();
-            loadGallery();
+            if (galleryList.length !== oldGalleryLen) {
+                loadGallery();
+            }
                     loadBucketList();
                 }
             } catch (err) {
@@ -2296,6 +2298,8 @@
         let currentMediaTypeFilter = 'all';
         let currentLightboxIndex = 0;
         let activeLightboxList = [];
+        const GALLERY_PAGE_SIZE = 36;
+        let galleryVisibleCount = GALLERY_PAGE_SIZE;
 
         function normalizeMediaUrl(rawUrl, width = 1000) {
             if (!rawUrl || typeof rawUrl !== "string") return "";
@@ -2327,6 +2331,7 @@
 
         function filterGallery(filter) {
             currentGalleryFilter = filter;
+            galleryVisibleCount = GALLERY_PAGE_SIZE;
             ['all', 'Elif', 'Türkay'].forEach(f => {
                 const btn = document.getElementById('filterBtn-' + f);
                 if (btn) {
@@ -2342,6 +2347,7 @@
 
         function filterMediaType(type) {
             currentMediaTypeFilter = type;
+            galleryVisibleCount = GALLERY_PAGE_SIZE;
             ['all', 'image', 'video'].forEach(t => {
                 const btn = document.getElementById('mediaType-' + t);
                 if (btn) {
@@ -2586,10 +2592,21 @@
             const displayUrl = normalizeMediaUrl(item.url, 1200);
 
             if (item.type === 'video') {
-                container.innerHTML = `<video src="${displayUrl}" controls autoplay playsinline class="max-h-[72vh] max-w-full rounded-2xl shadow-2xl object-contain"></video>`;
+                container.innerHTML = `<video src="${displayUrl}" controls autoplay preload="metadata" playsinline class="max-h-[72vh] max-w-full rounded-2xl shadow-2xl object-contain"></video>`;
             } else {
-                container.innerHTML = `<img src="${displayUrl}" referrerpolicy="no-referrer" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://placehold.co/600x600/170817/ff3366?text=Görsel+Önizleme';" alt="Anı" class="max-h-[72vh] max-w-full rounded-2xl shadow-2xl object-contain">`;
+                container.innerHTML = `<img src="${displayUrl}" decoding="async" referrerpolicy="no-referrer" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://placehold.co/600x600/170817/ff3366?text=Görsel+Önizleme';" alt="Anı" class="max-h-[72vh] max-w-full rounded-2xl shadow-2xl object-contain">`;
             }
+        }
+
+        function showMoreGalleryItems() {
+            galleryVisibleCount += GALLERY_PAGE_SIZE;
+            loadGallery();
+        }
+
+        function showAllGalleryItems() {
+            const total = getFilteredGalleryItems().length;
+            galleryVisibleCount = Math.max(total, GALLERY_PAGE_SIZE);
+            loadGallery();
         }
 
         function loadGallery() {
@@ -2598,32 +2615,43 @@
             if (!container) return;
             container.innerHTML = "";
 
-            let filteredList = getFilteredGalleryItems();
-            if (countText) countText.innerText = `${filteredList.length} Medya`;
+            const filteredList = getFilteredGalleryItems();
+            const visibleList = filteredList.slice(0, galleryVisibleCount);
+
+            if (countText) {
+                if (filteredList.length > visibleList.length) {
+                    countText.innerText = `${visibleList.length} / ${filteredList.length} Medya`;
+                } else {
+                    countText.innerText = `${filteredList.length} Medya`;
+                }
+            }
 
             if (filteredList.length === 0) {
                 container.innerHTML = `<p class="text-xs text-pink-300/50 italic col-span-full text-center py-12">Bu kategoride henüz medya yok. İlk anıyı sen yükle sevgilim! 📸</p>`;
                 return;
             }
 
-            filteredList.forEach(item => {
+            const fragment = document.createDocumentFragment();
+
+            visibleList.forEach(item => {
                 const authorBadge = item.author === 'Elif' ? '🌸 Elif' : '💙 Türkay';
                 const card = document.createElement('div');
-                card.className = "relative group rounded-2xl overflow-hidden bg-black/40 border border-white/10 aspect-square cursor-pointer shadow-md hover:border-rose-500/50 transition-all transform hover:scale-[1.02]";
+                card.className = "relative group rounded-2xl overflow-hidden bg-black/40 border border-white/10 aspect-square cursor-pointer shadow-md hover:border-rose-500/50 transition-all";
                 card.onclick = () => openLightbox(item.id);
 
-                const displayUrl = normalizeMediaUrl(item.url, 800);
+                const displayUrl = normalizeMediaUrl(item.url, 480);
 
                 let previewInner = "";
                 if (item.type === 'video') {
+                    const safeTitle = String(item.caption || "Video").replace(/"/g, "&quot;");
                     previewInner = `
-                        <video src="${displayUrl}" muted playsinline class="w-full h-full object-cover"></video>
-                        <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
-                            <span class="w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center text-sm shadow">▶️</span>
+                        <div class="w-full h-full bg-gradient-to-br from-[#2a1029] via-[#170817] to-[#0c040d] flex flex-col items-center justify-center p-3 text-center">
+                            <span class="w-12 h-12 rounded-full bg-rose-600/80 text-white flex items-center justify-center text-base shadow-lg mb-2">▶️</span>
+                            <span class="text-[10px] text-pink-200/80 line-clamp-2 font-mono">${safeTitle}</span>
                         </div>
                     `;
                 } else {
-                    previewInner = `<img src="${displayUrl}" referrerpolicy="no-referrer" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://placehold.co/400x400/170817/ff3366?text=Görsel';" alt="Anı" class="w-full h-full object-cover">`;
+                    previewInner = `<img src="${displayUrl}" loading="lazy" decoding="async" referrerpolicy="no-referrer" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://placehold.co/400x400/170817/ff3366?text=Görsel';" alt="Anı" class="w-full h-full object-cover">`;
                 }
 
                 card.innerHTML = `
@@ -2635,8 +2663,25 @@
                     </div>
                     ${item.type === 'video' ? '<span class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/70 text-[9px] text-cyan-300 font-mono rounded z-10">VİDEO</span>' : ''}
                 `;
-                container.appendChild(card);
+                fragment.appendChild(card);
             });
+
+            container.appendChild(fragment);
+
+            if (filteredList.length > visibleList.length) {
+                const remaining = filteredList.length - visibleList.length;
+                const pagerBar = document.createElement('div');
+                pagerBar.className = "col-span-full flex flex-wrap items-center justify-center gap-3 pt-4";
+                pagerBar.innerHTML = `
+                    <button onclick="showMoreGalleryItems()" class="px-5 py-2.5 bg-gradient-to-r from-rose-600 to-amber-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow-md">
+                        Daha Fazla Göster (+${Math.min(GALLERY_PAGE_SIZE, remaining)} / ${remaining} kaldı)
+                    </button>
+                    <button onclick="showAllGalleryItems()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-pink-200 font-bold rounded-xl text-xs transition-all border border-white/10">
+                        Tümünü Göster (${filteredList.length})
+                    </button>
+                `;
+                container.appendChild(pagerBar);
+            }
         }
 
 
