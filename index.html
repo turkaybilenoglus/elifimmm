@@ -536,18 +536,12 @@
                             <input type="password" id="immichApiKey" placeholder="İmmich -> Account Settings -> API Keys" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-cyan-500 font-mono">
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-cyan-200 mb-1">Varsayılan Kişi Etiketi:</label>
-                            <select id="immichDefaultAuthor" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
-                                <option value="Türkay">💙 Türkay</option>
-                                <option value="Elif">🌸 Elif</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-cyan-200 mb-1">Çekilecek Maksimum Adet:</label>
-                            <input type="number" id="immichLimit" value="50" min="1" max="500" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono">
-                        </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-cyan-200 mb-1">Varsayılan Kişi Etiketi:</label>
+                        <select id="immichDefaultAuthor" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                            <option value="Türkay">💙 Türkay</option>
+                            <option value="Elif">🌸 Elif</option>
+                        </select>
                     </div>
                     <div class="flex flex-col sm:flex-row gap-2 pt-1">
                         <button onclick="loadFromImmich()" class="flex-1 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">📥 İmmich'ten Verileri Çek ve Göster</button>
@@ -1801,9 +1795,18 @@
 
         function getImmichConfig() {
             try {
-                return JSON.parse(localStorage.getItem(IMMICH_CFG_KEY)) || { baseUrl: "", apiKey: "", author: "Türkay", limit: 50 };
+                const saved = JSON.parse(localStorage.getItem(IMMICH_CFG_KEY)) || {};
+                return {
+                    baseUrl: saved.baseUrl || "http://localhost:2283",
+                    apiKey: saved.apiKey || "nepeEtEc9V1xfb5ajQ0Zoau3owQJPzfRcPWNBlaIT0Y",
+                    author: saved.author || "Türkay"
+                };
             } catch (e) {
-                return { baseUrl: "", apiKey: "", author: "Türkay", limit: 50 };
+                return {
+                    baseUrl: "http://localhost:2283",
+                    apiKey: "nepeEtEc9V1xfb5ajQ0Zoau3owQJPzfRcPWNBlaIT0Y",
+                    author: "Türkay"
+                };
             }
         }
 
@@ -1811,14 +1814,12 @@
             const urlEl = document.getElementById('immichBaseUrl');
             const keyEl = document.getElementById('immichApiKey');
             const authEl = document.getElementById('immichDefaultAuthor');
-            const limEl = document.getElementById('immichLimit');
             const statusEl = document.getElementById('immichStatusText');
 
             const cfg = {
                 baseUrl: urlEl ? urlEl.value.trim().replace(/\/+$/, "") : "",
                 apiKey: keyEl ? keyEl.value.trim() : "",
-                author: authEl ? authEl.value : "Türkay",
-                limit: limEl ? Math.max(1, parseInt(limEl.value || "50", 10)) : 50
+                author: authEl ? authEl.value : "Türkay"
             };
             localStorage.setItem(IMMICH_CFG_KEY, JSON.stringify(cfg));
             if (statusEl) statusEl.innerText = "İmmich bağlantı ayarları kaydedildi. ✔";
@@ -1829,41 +1830,45 @@
             const urlEl = document.getElementById('immichBaseUrl');
             const keyEl = document.getElementById('immichApiKey');
             const authEl = document.getElementById('immichDefaultAuthor');
-            const limEl = document.getElementById('immichLimit');
             if (urlEl && cfg.baseUrl) urlEl.value = cfg.baseUrl;
             if (keyEl && cfg.apiKey) keyEl.value = cfg.apiKey;
             if (authEl && cfg.author) authEl.value = cfg.author;
-            if (limEl && cfg.limit) limEl.value = cfg.limit;
         }
 
-        async function fetchImmichAssetsList(baseUrl, apiKey, limit) {
+        async function fetchImmichAssetsList(baseUrl, apiKey) {
             const headers = { "Accept": "application/json" };
             if (apiKey) headers["x-api-key"] = apiKey;
 
-            // 1. Yeni İmmich API (/api/search/metadata)
+            // 1. Yeni İmmich API (/api/search/metadata) - sayfalama ile tüm varlıkları çek
             try {
-                const res = await fetch(`${baseUrl}/api/search/metadata`, {
-                    method: "POST",
-                    headers: { ...headers, "Content-Type": "application/json" },
-                    body: JSON.stringify({ size: limit, page: 1 })
-                });
-                if (res.ok) {
+                let allItems = [];
+                let page = 1;
+                const pageSize = 250;
+                while (true) {
+                    const res = await fetch(`${baseUrl}/api/search/metadata`, {
+                        method: "POST",
+                        headers: { ...headers, "Content-Type": "application/json" },
+                        body: JSON.stringify({ size: pageSize, page })
+                    });
+                    if (!res.ok) break;
                     const data = await res.json();
-                    if (data?.assets?.items && Array.isArray(data.assets.items)) {
-                        return data.assets.items;
-                    }
-                    if (Array.isArray(data)) return data;
+                    const items = Array.isArray(data?.assets?.items) ? data.assets.items : (Array.isArray(data) ? data : null);
+                    if (!items || items.length === 0) break;
+                    allItems.push(...items);
+                    if (items.length < pageSize) break;
+                    page++;
                 }
+                if (allItems.length > 0) return allItems;
             } catch (e) {}
 
-            // 2. Klasik /api/assets endpointi
+            // 2. Klasik /api/assets endpointi - tüm kayıtları döndür
             const res2 = await fetch(`${baseUrl}/api/assets`, { method: "GET", headers });
             if (!res2.ok) {
                 throw new Error(`HTTP ${res2.status}`);
             }
             const data2 = await res2.json();
-            if (Array.isArray(data2)) return data2.slice(0, limit);
-            if (Array.isArray(data2?.items)) return data2.items.slice(0, limit);
+            if (Array.isArray(data2)) return data2;
+            if (Array.isArray(data2?.items)) return data2.items;
             return [];
         }
 
@@ -1877,11 +1882,11 @@
                 return;
             }
 
-            showSyncToast("İmmich Bağlantısı", "Fotoğraf ve videolar çekiliyor...", true);
-            if (statusEl) statusEl.innerText = "İmmich sunucusundan varlıklar çekiliyor...";
+            showSyncToast("İmmich Bağlantısı", "Tüm fotoğraf ve videolar çekiliyor...", true);
+            if (statusEl) statusEl.innerText = "İmmich sunucusundan tüm varlıklar çekiliyor...";
 
             try {
-                const assets = await fetchImmichAssetsList(cfg.baseUrl, cfg.apiKey, cfg.limit);
+                const assets = await fetchImmichAssetsList(cfg.baseUrl, cfg.apiKey);
                 if (!Array.isArray(assets) || assets.length === 0) {
                     if (statusEl) statusEl.innerText = "İmmich'ten medya bulunamadı veya erişim reddedildi.";
                     showSyncToast("İmmich", "Medya bulunamadı", false);
