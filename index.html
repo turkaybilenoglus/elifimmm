@@ -520,50 +520,45 @@
                     <p id="uploadProgressText" class="text-xs text-center text-pink-300 font-mono hidden"></p>
                 </div>
 
-                <!-- İmmich Sunucusundan Otomatik Veri Çekme Paneli -->
-                <div class="glass-card p-5 rounded-2xl border border-cyan-500/30 space-y-3 mb-8">
+                <!-- İmmich Paylaşılan Albüm Linkinden Tüm Fotoğrafları Çekme -->
+                <div class="glass-card p-5 rounded-2xl border border-emerald-500/30 space-y-3 mb-8">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                        <span class="text-xs font-bold text-cyan-300">🛰️ İmmich'ten Fotoğraf / Video Çek</span>
-                        <span class="text-[10px] text-pink-200/60">İmmich Adresi + API Anahtarı ile canlı çekim</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-cyan-200 mb-1">İmmich Sunucu Adresi:</label>
-                            <input type="text" id="immichBaseUrl" placeholder="http://localhost:2283 veya https://..." class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-cyan-500 font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-cyan-200 mb-1">İmmich API Anahtarı (x-api-key):</label>
-                            <input type="password" id="immichApiKey" placeholder="İmmich -> Account Settings -> API Keys" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-cyan-500 font-mono">
-                        </div>
+                        <span class="text-xs font-bold text-emerald-300">🔗 İmmich Paylaşılan Albüm Linkinden Çek</span>
+                        <span class="text-[10px] text-pink-200/60">Albüm paylaşım linkini yapıştır ve tüm fotoğrafları getir</span>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-cyan-200 mb-1">Varsayılan Kişi Etiketi:</label>
-                        <select id="immichDefaultAuthor" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        <label class="block text-[11px] font-semibold text-emerald-200 mb-1">İmmich Albüm Linki (Share URL):</label>
+                        <input type="text" id="immichAlbumShareUrl" placeholder="http://localhost:2283/share/xxxx veya https://.../s/xxxx" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-emerald-500 font-mono">
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="immichAlbumAuthor" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
                             <option value="Türkay">💙 Türkay</option>
                             <option value="Elif">🌸 Elif</option>
                         </select>
+                        <button onclick="loadFromImmichAlbumLink()" class="flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">📥 Albümdeki Tüm Fotoğrafları Çek</button>
                     </div>
-                    <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                        <button onclick="loadFromImmich()" class="flex-1 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">📥 İmmich'ten Verileri Çek ve Göster</button>
-                        <button onclick="saveImmichConfig()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-cyan-200 font-bold rounded-xl text-xs transition-all border border-cyan-500/20">💾 Ayarları Kaydet</button>
-                    </div>
-                    <p id="immichStatusText" class="text-[11px] text-cyan-200/80 font-mono"></p>
+                    <p id="immichAlbumStatusText" class="text-[11px] text-emerald-200/80 font-mono"></p>
                 </div>
 
-                <!-- GitHub / Harici Link ile Toplu Fotoğraf Ekleme -->
-                <div class="glass-card p-5 rounded-2xl border border-amber-500/20 space-y-3 mb-8">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-amber-300">🔗 Link veya GitHub Dosya Yolu ile Toplu Ekle</span>
-                        <span class="text-[10px] text-pink-200/60">Her satıra 1 URL veya yol (örn: galeri/1.jpg)</span>
+                <!-- GitHub Repo Klasöründen Otomatik Tüm Fotoğrafları Çekme -->
+                <div class="glass-card p-5 rounded-2xl border border-amber-500/40 space-y-3 mb-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                        <span class="text-xs font-bold text-amber-300">📂 GitHub Klasöründen Otomatik Çek (Önerilen)</span>
+                        <span class="text-[10px] text-pink-200/70">Klasördeki dosyaları tek tek URL yazmadan otomatik bulur</span>
                     </div>
-                    <textarea id="bulkMediaUrls" rows="3" placeholder="https://... veya galeri/foto1.jpg&#10;https://... veya galeri/foto2.jpg" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-amber-500 font-mono"></textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="ghRepoOwner" placeholder="GitHub Kullanıcı (örn: turkaybilenoglus)" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-amber-500 font-mono">
+                        <input type="text" id="ghRepoName" placeholder="Repo Adı (örn: turkaybilenoglus.github.io)" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-amber-500 font-mono">
+                        <input type="text" id="ghFolderPath" value="galeri" placeholder="Klasör (örn: galeri veya anilar)" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-amber-500 font-mono">
+                    </div>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <select id="bulkMediaAuthor" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-                            <option value="Elif">🌸 Elif</option>
+                        <select id="ghFolderAuthor" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
                             <option value="Türkay">💙 Türkay</option>
+                            <option value="Elif">🌸 Elif</option>
                         </select>
-                        <button onclick="topluFotoEkle()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-600 to-rose-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">Linkleri / Yolları Galeriye Aktar ✨</button>
+                        <button onclick="loadFromGitHubFolder()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-500 to-rose-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">🚀 Klasördeki Tüm Fotoğrafları Otomatik Getir</button>
                     </div>
+                    <p id="ghFolderStatusText" class="text-[11px] text-amber-200/85 font-mono"></p>
                 </div>
 
                 <!-- iPhone Tarzı Akıcı Medya Grid Alanı -->
@@ -846,6 +841,8 @@
                     loadBottles();
                     loadDictionary();
                     hydrateImmichInputs();
+            hydrateAlbumShareInputs();
+            hydrateGitHubFolderInputs();
             loadGallery();
                     loadBucketList();
                 }
@@ -1021,6 +1018,7 @@
                 document.getElementById('mainApp').classList.remove('hidden');
                 loadAllData();
                 loadSong(0);
+                autoShowImmichMedia();
                 loadFromCloud();
                 checkMedicinePrompt();
             } else {
@@ -1040,7 +1038,7 @@
             const activeBtn = document.getElementById('btn-' + tabName);
             if (activeTab) activeTab.classList.remove('hidden');
             if (activeBtn) activeBtn.className = "px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg";
-            if (tabName === 'gallery') loadGallery();
+            if (tabName === 'gallery') { loadGallery(); autoShowImmichMedia(); }
         }
 
         // --- NERGİS SERASI ---
@@ -1941,6 +1939,337 @@
                     statusEl.innerText = `Bağlantı/CORS hatası (${err.message}). İmmich adresinin erişilebilir olduğundan ve CORS/API anahtarının doğru olduğundan emin ol.`;
                 }
                 showSyncToast("İmmich Hatası ❌", "Sunucuya erişilemedi", false);
+            }
+        }
+
+        // --- İMMİCH PAYLAŞILAN ALBÜM LİNKİNDEN ÇEKME ---
+        const IMMICH_ALBUM_KEY = 'immich_album_share_cfg_v1';
+
+        function parseImmichShareUrl(rawUrl) {
+            if (!rawUrl) return null;
+            const cleaned = rawUrl.trim();
+            const m = cleaned.match(/^(https?:\/\/[^\/\s]+)\/(?:share|s)\/([^\/\s?#]+)/i);
+            if (!m) return null;
+            return {
+                origin: m[1].replace(/\/+$/, ""),
+                token: m[2]
+            };
+        }
+
+        function hydrateAlbumShareInputs() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(IMMICH_ALBUM_KEY)) || {};
+                const urlEl = document.getElementById('immichAlbumShareUrl');
+                const authEl = document.getElementById('immichAlbumAuthor');
+                if (urlEl && saved.shareUrl) urlEl.value = saved.shareUrl;
+                if (authEl && saved.author) authEl.value = saved.author;
+            } catch (e) {}
+        }
+
+        async function loadFromImmichAlbumLink() {
+            const urlEl = document.getElementById('immichAlbumShareUrl');
+            const authEl = document.getElementById('immichAlbumAuthor');
+            const statusEl = document.getElementById('immichAlbumStatusText');
+            const rawUrl = urlEl ? urlEl.value.trim() : "";
+            const author = authEl ? authEl.value : "Türkay";
+
+            const parsed = parseImmichShareUrl(rawUrl);
+            if (!parsed) {
+                if (statusEl) statusEl.innerText = "Geçerli bir Immich paylaşım linki gir (örn: http://localhost:2283/share/TOKEN veya .../s/TOKEN).";
+                return;
+            }
+
+            try {
+                localStorage.setItem(IMMICH_ALBUM_KEY, JSON.stringify({ shareUrl: rawUrl, author }));
+            } catch (e) {}
+
+            showSyncToast("İmmich Albüm", "Albümdeki fotoğraflar çekiliyor...", true);
+            if (statusEl) statusEl.innerText = "Paylaşılan albüm verisi okunuyor...";
+
+            try {
+                const keyParam = `key=${encodeURIComponent(parsed.token)}`;
+                let albumData = null;
+
+                // Yeni ve eski paylaşım endpointlerini sırayla dene
+                const endpoints = [
+                    `${parsed.origin}/api/shared-links/me?${keyParam}`,
+                    `${parsed.origin}/api/albums/share?${keyParam}`,
+                    `${parsed.origin}/api/share-link?${keyParam}`
+                ];
+
+                for (const ep of endpoints) {
+                    try {
+                        const res = await fetch(ep, { headers: { "Accept": "application/json" } });
+                        if (res.ok) {
+                            albumData = await res.json();
+                            break;
+                        }
+                    } catch (e) {}
+                }
+
+                const assets = Array.isArray(albumData?.album?.assets)
+                    ? albumData.album.assets
+                    : (Array.isArray(albumData?.assets) ? albumData.assets : []);
+
+                if (!Array.isArray(assets) || assets.length === 0) {
+                    if (statusEl) statusEl.innerText = "Albümdeki varlık listesi alınamadı. Linkin açık (public) olduğundan ve tarayıcı/CORS erişiminin açık olduğundan emin ol.";
+                    showSyncToast("İmmich Albüm", "Varlık bulunamadı", false);
+                    return;
+                }
+
+                const existingIds = new Set(galleryList.map(x => String(x.id)));
+                let addedCount = 0;
+
+                assets.forEach((asset) => {
+                    if (!asset || !asset.id) return;
+                    const itemId = `immich_album_${parsed.token}_${asset.id}`;
+                    if (existingIds.has(itemId)) return;
+
+                    const isVideo = asset.type === "VIDEO" || (typeof asset.originalMimeType === "string" && asset.originalMimeType.startsWith("video/"));
+                    const thumbUrl = `${parsed.origin}/api/assets/${asset.id}/thumbnail?size=preview&${keyParam}`;
+                    const origUrl = `${parsed.origin}/api/assets/${asset.id}/original?${keyParam}`;
+                    const dateStr = asset.fileCreatedAt
+                        ? new Date(asset.fileCreatedAt).toLocaleDateString('tr-TR')
+                        : new Date().toLocaleDateString('tr-TR');
+                    const caption = asset.exifInfo?.description || asset.originalFileName || (albumData?.album?.albumName ? `${albumData.album.albumName} ✨` : "Albüm Anısı ✨");
+
+                    galleryList.unshift({
+                        id: itemId,
+                        author: author,
+                        type: isVideo ? "video" : "image",
+                        url: isVideo ? origUrl : thumbUrl,
+                        caption: caption,
+                        date: dateStr,
+                        diskId: "immich_album"
+                    });
+                    existingIds.add(itemId);
+                    addedCount++;
+                });
+
+                try {
+                    localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
+                } catch (e) {}
+
+                loadGallery();
+                if (addedCount > 0) {
+                    syncWithCloud();
+                    if (statusEl) statusEl.innerText = `Albümden ${addedCount} yeni medya çekildi ve galeride gösteriliyor! 🎉`;
+                    showSyncToast("Albüm Senkronize ✔", `${addedCount} yeni anı eklendi 💖`, false);
+                } else {
+                    if (statusEl) statusEl.innerText = `Albüm tarandı (${assets.length} öğe), eklenecek yeni fotoğraf yoktu.`;
+                    showSyncToast("Albüm Güncel ✔", "Yeni fotoğraf yok", false);
+                }
+            } catch (err) {
+                console.error("Albüm linki çekim hatası:", err);
+                if (statusEl) {
+                    statusEl.innerText = `Albüm linkine erişilemedi (${err.message}). Linkin dışarıdan veya tarayıcıdan erişilebilir olduğundan emin ol.`;
+                }
+                showSyncToast("Albüm Hatası ❌", "Linke erişilemedi", false);
+            }
+        }
+
+        // --- GİTHUB REPO KLASÖRÜNDEN OTOMATİK MEDYA ÇEKME ---
+        const GH_FOLDER_CFG_KEY = 'gh_folder_gallery_cfg_v1';
+
+        function inferGitHubRepoInfo() {
+            const host = window.location.hostname || "";
+            const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
+            let owner = "";
+            let repo = "";
+
+            if (host.endsWith(".github.io")) {
+                owner = host.replace(".github.io", "");
+                if (pathParts.length > 0 && !pathParts[0].endsWith(".html")) {
+                    repo = pathParts[0];
+                } else {
+                    repo = host;
+                }
+            }
+            return { owner, repo, folder: "galeri", author: "Türkay" };
+        }
+
+        function hydrateGitHubFolderInputs() {
+            try {
+                const inferred = inferGitHubRepoInfo();
+                const saved = JSON.parse(localStorage.getItem(GH_FOLDER_CFG_KEY)) || {};
+                const cfg = {
+                    owner: saved.owner || inferred.owner,
+                    repo: saved.repo || inferred.repo,
+                    folder: saved.folder || inferred.folder,
+                    author: saved.author || inferred.author
+                };
+                const ownerEl = document.getElementById('ghRepoOwner');
+                const repoEl = document.getElementById('ghRepoName');
+                const folderEl = document.getElementById('ghFolderPath');
+                const authEl = document.getElementById('ghFolderAuthor');
+                if (ownerEl && cfg.owner) ownerEl.value = cfg.owner;
+                if (repoEl && cfg.repo) repoEl.value = cfg.repo;
+                if (folderEl && cfg.folder) folderEl.value = cfg.folder;
+                if (authEl && cfg.author) authEl.value = cfg.author;
+            } catch (e) {}
+        }
+
+        async function loadFromGitHubFolder() {
+            const ownerEl = document.getElementById('ghRepoOwner');
+            const repoEl = document.getElementById('ghRepoName');
+            const folderEl = document.getElementById('ghFolderPath');
+            const authEl = document.getElementById('ghFolderAuthor');
+            const statusEl = document.getElementById('ghFolderStatusText');
+
+            const inferred = inferGitHubRepoInfo();
+            const owner = (ownerEl && ownerEl.value.trim()) || inferred.owner;
+            const repo = (repoEl && repoEl.value.trim()) || inferred.repo;
+            const folder = (folderEl ? folderEl.value.trim().replace(/^\/+|\/+$/g, "") : "galeri");
+            const author = authEl ? authEl.value : "Türkay";
+
+            if (!owner || !repo) {
+                if (statusEl) statusEl.innerText = "GitHub kullanıcı adı ve repo adını gir (örn: turkaybilenoglus ve turkaybilenoglus.github.io).";
+                return;
+            }
+
+            try {
+                localStorage.setItem(GH_FOLDER_CFG_KEY, JSON.stringify({ owner, repo, folder, author }));
+            } catch (e) {}
+
+            showSyncToast("GitHub Klasörü", "Fotoğraflar taranıyor...", true);
+            if (statusEl) statusEl.innerText = "GitHub deposundaki klasör taranıyor...";
+
+            try {
+                const encodedPath = folder ? folder.split("/").map(encodeURIComponent).join("/") : "";
+                const apiUrl = encodedPath
+                    ? `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`
+                    : `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`;
+
+                const res = await fetch(apiUrl, { headers: { "Accept": "application/vnd.github+json" } });
+                if (!res.ok) {
+                    throw new Error(`GitHub API HTTP ${res.status}`);
+                }
+
+                const entries = await res.json();
+                if (!Array.isArray(entries)) {
+                    throw new Error("Klasör içeriği liste olarak dönmedi.");
+                }
+
+                const mediaEntries = entries.filter(item =>
+                    item &&
+                    item.type === "file" &&
+                    /\.(jpg|jpeg|png|webp|gif|mp4|mov|webm|m4v)$/i.test(item.name || "")
+                );
+
+                if (mediaEntries.length === 0) {
+                    if (statusEl) statusEl.innerText = `"${folder || '/'}" klasöründe fotoğraf/video dosyası bulunamadı.`;
+                    showSyncToast("GitHub Klasörü", "Medya bulunamadı", false);
+                    return;
+                }
+
+                const existingUrls = new Set(galleryList.map(x => String(x.url)));
+                let addedCount = 0;
+
+                mediaEntries.forEach((fileObj) => {
+                    const relPath = fileObj.path || (folder ? `${folder}/${fileObj.name}` : fileObj.name);
+                    if (existingUrls.has(relPath)) return;
+
+                    const isVideo = /\.(mp4|mov|webm|m4v)$/i.test(fileObj.name || "");
+                    const fileDate = extractFilenameDate(fileObj.name || "");
+
+                    galleryList.unshift({
+                        id: `gh_${owner}_${repo}_${fileObj.sha || relPath}`,
+                        author: author,
+                        type: isVideo ? "video" : "image",
+                        url: relPath,
+                        caption: "Anımız ✨",
+                        date: fileDate,
+                        diskId: "github_repo"
+                    });
+                    existingUrls.add(relPath);
+                    addedCount++;
+                });
+
+                try {
+                    localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
+                } catch (e) {}
+
+                loadGallery();
+                if (addedCount > 0) {
+                    syncWithCloud();
+                    if (statusEl) statusEl.innerText = `"${folder || '/'}" klasöründen ${addedCount} yeni fotoğraf/video otomatik eklendi! 🎉`;
+                    showSyncToast("GitHub Senkronize ✔", `${addedCount} yeni anı eklendi 💖`, false);
+                } else {
+                    if (statusEl) statusEl.innerText = `"${folder || '/'}" klasörü tarandı (${mediaEntries.length} dosya), yeni eklenecek dosya yoktu.`;
+                    showSyncToast("Galeri Güncel ✔", "Yeni dosya yok", false);
+                }
+            } catch (err) {
+                console.error("GitHub klasör çekim hatası:", err);
+                if (statusEl) {
+                    statusEl.innerText = `Klasör okunamadı (${err.message}). Repo public olmalı ve klasör adı doğru olmalıdır.`;
+                }
+                showSyncToast("GitHub Hatası ❌", "Klasör okunamadı", false);
+            }
+        }
+
+
+        const DEFAULT_IMMICH_TUNNEL_URL = "https://model-redhead-mpegs-surfaces.trycloudflare.com";
+        const DEFAULT_IMMICH_API_KEY = "nepeEtEc9V1xfb5ajQ0Zoau3owQJPzfRcPWNBlaIT0Y";
+        let immichAutoSyncInFlight = false;
+
+        async function autoShowImmichMedia(forceRefresh = false) {
+            if (immichAutoSyncInFlight) return;
+            immichAutoSyncInFlight = true;
+            try {
+                const cfg = getImmichConfig();
+                const baseUrl = (cfg.baseUrl && cfg.baseUrl.includes("trycloudflare.com"))
+                    ? cfg.baseUrl
+                    : DEFAULT_IMMICH_TUNNEL_URL;
+                const key = cfg.apiKey || DEFAULT_IMMICH_API_KEY;
+
+                localStorage.setItem(IMMICH_CFG_KEY, JSON.stringify({
+                    baseUrl: baseUrl,
+                    apiKey: key,
+                    author: cfg.author || "Türkay"
+                }));
+
+                const assets = await fetchImmichAssetsList(baseUrl, key);
+                if (!Array.isArray(assets) || assets.length === 0) return;
+
+                const existingIds = new Set(galleryList.map(x => String(x.id)));
+                let addedCount = 0;
+
+                assets.forEach((asset) => {
+                    if (!asset || !asset.id) return;
+                    const itemId = `immich_${asset.id}`;
+                    if (existingIds.has(itemId)) return;
+
+                    const isVideo = asset.type === "VIDEO" || (typeof asset.originalMimeType === "string" && asset.originalMimeType.startsWith("video/"));
+                    const thumbUrl = `${baseUrl}/api/assets/${asset.id}/thumbnail?size=preview${key ? `&apiKey=${encodeURIComponent(key)}` : ""}`;
+                    const origUrl = `${baseUrl}/api/assets/${asset.id}/original${key ? `?apiKey=${encodeURIComponent(key)}` : ""}`;
+                    const dateStr = asset.fileCreatedAt
+                        ? new Date(asset.fileCreatedAt).toLocaleDateString('tr-TR')
+                        : new Date().toLocaleDateString('tr-TR');
+                    const caption = asset.exifInfo?.description || asset.originalFileName || "İmmich Anısı ✨";
+
+                    galleryList.unshift({
+                        id: itemId,
+                        author: cfg.author || "Türkay",
+                        type: isVideo ? "video" : "image",
+                        url: isVideo ? origUrl : thumbUrl,
+                        caption: caption,
+                        date: dateStr,
+                        diskId: "immich"
+                    });
+                    existingIds.add(itemId);
+                    addedCount++;
+                });
+
+                if (addedCount > 0 || forceRefresh) {
+                    try {
+                        localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
+                    } catch (e) {}
+                    loadGallery();
+                }
+            } catch (e) {
+                console.log("Otomatik İmmich çekimi beklemede:", e);
+            } finally {
+                immichAutoSyncInFlight = false;
             }
         }
 
