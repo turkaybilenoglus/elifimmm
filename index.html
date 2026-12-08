@@ -520,6 +520,58 @@
                     <p id="uploadProgressText" class="text-xs text-center text-pink-300 font-mono hidden"></p>
                 </div>
 
+                <!-- İmmich Sunucusundan Otomatik Veri Çekme Paneli -->
+                <div class="glass-card p-5 rounded-2xl border border-cyan-500/30 space-y-3 mb-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                        <span class="text-xs font-bold text-cyan-300">🛰️ İmmich'ten Fotoğraf / Video Çek</span>
+                        <span class="text-[10px] text-pink-200/60">İmmich Adresi + API Anahtarı ile canlı çekim</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-cyan-200 mb-1">İmmich Sunucu Adresi:</label>
+                            <input type="text" id="immichBaseUrl" placeholder="http://localhost:2283 veya https://..." class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-cyan-500 font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-cyan-200 mb-1">İmmich API Anahtarı (x-api-key):</label>
+                            <input type="password" id="immichApiKey" placeholder="İmmich -> Account Settings -> API Keys" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-cyan-500 font-mono">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-cyan-200 mb-1">Varsayılan Kişi Etiketi:</label>
+                            <select id="immichDefaultAuthor" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <option value="Türkay">💙 Türkay</option>
+                                <option value="Elif">🌸 Elif</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-cyan-200 mb-1">Çekilecek Maksimum Adet:</label>
+                            <input type="number" id="immichLimit" value="50" min="1" max="500" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono">
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                        <button onclick="loadFromImmich()" class="flex-1 py-2.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">📥 İmmich'ten Verileri Çek ve Göster</button>
+                        <button onclick="saveImmichConfig()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-cyan-200 font-bold rounded-xl text-xs transition-all border border-cyan-500/20">💾 Ayarları Kaydet</button>
+                    </div>
+                    <p id="immichStatusText" class="text-[11px] text-cyan-200/80 font-mono"></p>
+                </div>
+
+                <!-- GitHub / Harici Link ile Toplu Fotoğraf Ekleme -->
+                <div class="glass-card p-5 rounded-2xl border border-amber-500/20 space-y-3 mb-8">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-300">🔗 Link veya GitHub Dosya Yolu ile Toplu Ekle</span>
+                        <span class="text-[10px] text-pink-200/60">Her satıra 1 URL veya yol (örn: galeri/1.jpg)</span>
+                    </div>
+                    <textarea id="bulkMediaUrls" rows="3" placeholder="https://... veya galeri/foto1.jpg&#10;https://... veya galeri/foto2.jpg" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-amber-500 font-mono"></textarea>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="bulkMediaAuthor" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                            <option value="Elif">🌸 Elif</option>
+                            <option value="Türkay">💙 Türkay</option>
+                        </select>
+                        <button onclick="topluFotoEkle()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-600 to-rose-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">Linkleri / Yolları Galeriye Aktar ✨</button>
+                    </div>
+                </div>
+
                 <!-- iPhone Tarzı Akıcı Medya Grid Alanı -->
                 <div id="galleryContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
             </div>
@@ -799,7 +851,8 @@
                     loadMedicineTracker();
                     loadBottles();
                     loadDictionary();
-                    loadGallery();
+                    hydrateImmichInputs();
+            loadGallery();
                     loadBucketList();
                 }
             } catch (err) {
@@ -1742,6 +1795,150 @@
             });
         }
 
+
+        // --- İMMİCH CANLI VERİ ÇEKME SİSTEMİ ---
+        const IMMICH_CFG_KEY = 'immich_gallery_cfg_v1';
+
+        function getImmichConfig() {
+            try {
+                return JSON.parse(localStorage.getItem(IMMICH_CFG_KEY)) || { baseUrl: "", apiKey: "", author: "Türkay", limit: 50 };
+            } catch (e) {
+                return { baseUrl: "", apiKey: "", author: "Türkay", limit: 50 };
+            }
+        }
+
+        function saveImmichConfig() {
+            const urlEl = document.getElementById('immichBaseUrl');
+            const keyEl = document.getElementById('immichApiKey');
+            const authEl = document.getElementById('immichDefaultAuthor');
+            const limEl = document.getElementById('immichLimit');
+            const statusEl = document.getElementById('immichStatusText');
+
+            const cfg = {
+                baseUrl: urlEl ? urlEl.value.trim().replace(/\/+$/, "") : "",
+                apiKey: keyEl ? keyEl.value.trim() : "",
+                author: authEl ? authEl.value : "Türkay",
+                limit: limEl ? Math.max(1, parseInt(limEl.value || "50", 10)) : 50
+            };
+            localStorage.setItem(IMMICH_CFG_KEY, JSON.stringify(cfg));
+            if (statusEl) statusEl.innerText = "İmmich bağlantı ayarları kaydedildi. ✔";
+        }
+
+        function hydrateImmichInputs() {
+            const cfg = getImmichConfig();
+            const urlEl = document.getElementById('immichBaseUrl');
+            const keyEl = document.getElementById('immichApiKey');
+            const authEl = document.getElementById('immichDefaultAuthor');
+            const limEl = document.getElementById('immichLimit');
+            if (urlEl && cfg.baseUrl) urlEl.value = cfg.baseUrl;
+            if (keyEl && cfg.apiKey) keyEl.value = cfg.apiKey;
+            if (authEl && cfg.author) authEl.value = cfg.author;
+            if (limEl && cfg.limit) limEl.value = cfg.limit;
+        }
+
+        async function fetchImmichAssetsList(baseUrl, apiKey, limit) {
+            const headers = { "Accept": "application/json" };
+            if (apiKey) headers["x-api-key"] = apiKey;
+
+            // 1. Yeni İmmich API (/api/search/metadata)
+            try {
+                const res = await fetch(`${baseUrl}/api/search/metadata`, {
+                    method: "POST",
+                    headers: { ...headers, "Content-Type": "application/json" },
+                    body: JSON.stringify({ size: limit, page: 1 })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data?.assets?.items && Array.isArray(data.assets.items)) {
+                        return data.assets.items;
+                    }
+                    if (Array.isArray(data)) return data;
+                }
+            } catch (e) {}
+
+            // 2. Klasik /api/assets endpointi
+            const res2 = await fetch(`${baseUrl}/api/assets`, { method: "GET", headers });
+            if (!res2.ok) {
+                throw new Error(`HTTP ${res2.status}`);
+            }
+            const data2 = await res2.json();
+            if (Array.isArray(data2)) return data2.slice(0, limit);
+            if (Array.isArray(data2?.items)) return data2.items.slice(0, limit);
+            return [];
+        }
+
+        async function loadFromImmich() {
+            saveImmichConfig();
+            const cfg = getImmichConfig();
+            const statusEl = document.getElementById('immichStatusText');
+
+            if (!cfg.baseUrl) {
+                if (statusEl) statusEl.innerText = "Önce İmmich sunucu adresini gir (örn: http://localhost:2283).";
+                return;
+            }
+
+            showSyncToast("İmmich Bağlantısı", "Fotoğraf ve videolar çekiliyor...", true);
+            if (statusEl) statusEl.innerText = "İmmich sunucusundan varlıklar çekiliyor...";
+
+            try {
+                const assets = await fetchImmichAssetsList(cfg.baseUrl, cfg.apiKey, cfg.limit);
+                if (!Array.isArray(assets) || assets.length === 0) {
+                    if (statusEl) statusEl.innerText = "İmmich'ten medya bulunamadı veya erişim reddedildi.";
+                    showSyncToast("İmmich", "Medya bulunamadı", false);
+                    return;
+                }
+
+                const existingIds = new Set(galleryList.map(x => String(x.id)));
+                let addedCount = 0;
+
+                assets.forEach((asset) => {
+                    if (!asset || !asset.id) return;
+                    const itemId = `immich_${asset.id}`;
+                    if (existingIds.has(itemId)) return;
+
+                    const isVideo = asset.type === "VIDEO" || (typeof asset.originalMimeType === "string" && asset.originalMimeType.startsWith("video/"));
+                    const thumbUrl = `${cfg.baseUrl}/api/assets/${asset.id}/thumbnail?size=preview${cfg.apiKey ? `&apiKey=${encodeURIComponent(cfg.apiKey)}` : ""}`;
+                    const origUrl = `${cfg.baseUrl}/api/assets/${asset.id}/original${cfg.apiKey ? `?apiKey=${encodeURIComponent(cfg.apiKey)}` : ""}`;
+                    const dateStr = asset.fileCreatedAt
+                        ? new Date(asset.fileCreatedAt).toLocaleDateString('tr-TR')
+                        : new Date().toLocaleDateString('tr-TR');
+                    const caption = asset.exifInfo?.description || asset.originalFileName || "İmmich Anısı ✨";
+
+                    galleryList.unshift({
+                        id: itemId,
+                        author: cfg.author,
+                        type: isVideo ? "video" : "image",
+                        url: isVideo ? origUrl : thumbUrl,
+                        caption: caption,
+                        date: dateStr,
+                        diskId: "immich"
+                    });
+                    existingIds.add(itemId);
+                    addedCount++;
+                });
+
+                try {
+                    localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
+                } catch (e) {}
+
+                loadGallery();
+                if (addedCount > 0) {
+                    syncWithCloud();
+                    if (statusEl) statusEl.innerText = `İmmich'ten ${addedCount} yeni medya çekildi ve galeride gösteriliyor! 🎉`;
+                    showSyncToast("İmmich Senkronize ✔", `${addedCount} yeni anı eklendi 💖`, false);
+                } else {
+                    if (statusEl) statusEl.innerText = `İmmich tarandı (${assets.length} kayıt), yeni eklenecek medya yoktu.`;
+                    showSyncToast("İmmich Güncel ✔", "Yeni medya bulunmadı", false);
+                }
+            } catch (err) {
+                console.error("Immich çekim hatası:", err);
+                if (statusEl) {
+                    statusEl.innerText = `Bağlantı/CORS hatası (${err.message}). İmmich adresinin erişilebilir olduğundan ve CORS/API anahtarının doğru olduğundan emin ol.`;
+                }
+                showSyncToast("İmmich Hatası ❌", "Sunucuya erişilemedi", false);
+            }
+        }
+
         // --- DİNAMİK BULUT GALERİ SİSTEMİ (GITHUB & CLOUD UYUMLU) ---
         let galleryList = JSON.parse(localStorage.getItem('our_gallery_v1')) || [
             {
@@ -1777,6 +1974,10 @@
             if (trimmed.includes("/d/") && !trimmed.includes("googleusercontent.com")) {
                 const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
                 if (match) return `https://lh3.googleusercontent.com/d/${match[1]}=w${width}`;
+            }
+            // GitHub Pages üzerindeki göreceli klasör/dosya yollarını (örn: "galeri/img1.jpg" veya "./img1.jpg") koru
+            if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith("data:")) {
+                return trimmed.replace(/^\.\//, "");
             }
             return trimmed;
         }
@@ -2102,6 +2303,44 @@
                 `;
                 container.appendChild(card);
             });
+        }
+
+
+        function topluFotoEkle() {
+            const area = document.getElementById('bulkMediaUrls');
+            const authorSel = document.getElementById('bulkMediaAuthor');
+            if (!area) return;
+            const lines = area.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) {
+                alert("Lütfen en az bir fotoğraf linki veya dosya yolu gir.");
+                return;
+            }
+            const author = authorSel ? authorSel.value : 'Türkay';
+            let added = 0;
+            lines.forEach(raw => {
+                const isVid = /\.(mp4|mov|webm|m4v)(\?|$)/i.test(raw);
+                const fileName = raw.split('/').pop()?.split('?')[0] || '';
+                const fDate = extractFilenameDate(fileName);
+                galleryList.unshift({
+                    id: Date.now() + Math.random(),
+                    author,
+                    type: isVid ? 'video' : 'image',
+                    url: raw,
+                    caption: "Anımız ✨",
+                    date: fDate,
+                    diskId: 0
+                });
+                added++;
+            });
+            try {
+                localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
+            } catch (e) {}
+            syncWithCloud();
+            area.value = "";
+            loadGallery();
+            if (added > 0) {
+                showSyncToast("Galeri Güncellendi ✔", `${added} fotoğraf/medya eklendi 💖`, false);
+            }
         }
 
         // --- BUCKET LIST ---
