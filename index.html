@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="Elif & Türkay">
     <meta name="theme-color" content="#170817">
 
-    <!-- Kesin Çözüm: Güvenilir Harici PNG Kalp İkonu (Safari Uyumlu) -->
+    <!-- Güvenilir Harici PNG Kalp İkonu (Safari Uyumlu) -->
     <link rel="apple-touch-icon" href="https://img.icons8.com/color/512/like.png">
     <link rel="icon" type="image/png" href="https://img.icons8.com/color/512/like.png">
 
@@ -141,7 +141,7 @@
             <p class="text-pink-300/80 text-sm mb-6">Sonsuza kadar sürecek aşk sığınağımıza hoş geldiniz. Devam etmek için şifreyi girin:</p>
             
             <div class="space-y-4">
-                <input type="password" id="loginPass" placeholder="Örn: 1111 veya Şifre" class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-center text-rose-100 placeholder-rose-300/40 focus:outline-none focus:border-rose-500 transition-all font-mono tracking-widest">
+                <input type="password" id="loginPass" onkeydown="if(event.key==='Enter') girisYap()" placeholder="Şifreyi gir..." class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-center text-rose-100 placeholder-rose-300/40 focus:outline-none focus:border-rose-500 transition-all font-mono tracking-widest">
                 <button onclick="girisYap()" class="w-full py-3.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold rounded-xl shadow-[0_0_20px_rgba(244,63,94,0.4)] transition-all transform hover:scale-[1.02]">
                     Kapıyı Aç ✨
                 </button>
@@ -963,10 +963,11 @@
         setInterval(updateCounter, 1000);
         updateCounter();
 
-        // --- GİRİŞ KONTROLÜ ---
+        // --- GİRİŞ KONTROLÜ (YALNIZCA 1111) ---
         function girisYap() {
             const pass = document.getElementById('loginPass').value.trim();
-            if (pass === '1111' || pass === 'elif' || pass === 'türkay' || pass === 'turkay' || pass === '1904' || pass === '2026') {
+            if (pass === '1111') {
+                document.getElementById('loginError').classList.add('hidden');
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('mainApp').classList.remove('hidden');
                 loadAllData();
@@ -1620,7 +1621,7 @@
         }
 
         function sevgiHatirlaticiGonder() {
-            alert("💖 Sevgi Sinyali Gönderildi!\n\n'Sevgilim, güzel kalbin ve enerjin için demir ilacını içmeyi unutma lütfen! Seni çok seviyorum.' ✨");
+            showSyncToast("Sevgi Sinyali 💖", "Sevgilim, demir ilacını içmeyi unutma lütfen! Seni çok seviyorum ✨", false);
         }
 
         // --- ZAMAN KAPSÜLÜ ŞİŞE MESAJLARI ---
@@ -1762,6 +1763,20 @@
             return null;
         }
 
+        function encodeGalleryPath(relPath) {
+            const trimmed = String(relPath || "").trim().replace(/^\.\//, "");
+            if (!trimmed) return "";
+            if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("data:")) {
+                return trimmed;
+            }
+            const withFolder = /^galeri\//i.test(trimmed) ? trimmed : `galeri/${trimmed}`;
+            try {
+                return encodeURI(decodeURI(withFolder));
+            } catch (_e) {
+                return encodeURI(withFolder);
+            }
+        }
+
         let galleryList = JSON.parse(localStorage.getItem('our_gallery_v1')) || [];
         let currentGalleryFilter = 'all';
         let currentMediaTypeFilter = 'all';
@@ -1783,8 +1798,8 @@
                 const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
                 if (match) return `https://lh3.googleusercontent.com/d/${match[1]}=w${width}`;
             }
-            if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith("data:")) {
-                return trimmed.replace(/^\.\//, "");
+            if (!/^https?:\/\//i.test(trimmed)) {
+                return encodeGalleryPath(trimmed);
             }
             return trimmed;
         }
@@ -1816,19 +1831,19 @@
         }
 
         async function fetchLocalGaleriFiles() {
-            // 1. Varsa yerel manifest veya dizin listesini kontrol et
-            const candidateLists = ["galeri-manifest.json", "galeri/"];
+            // 1. Önce galeri-manifest.json veya dizin listesini kontrol et
+            const candidateLists = [`galeri-manifest.json?t=${Date.now()}`, "galeri/"];
             for (const endpoint of candidateLists) {
                 try {
                     const res = await fetch(endpoint, { cache: "no-store" });
                     if (!res.ok) continue;
                     const ct = res.headers.get("content-type") || "";
-                    if (endpoint.endsWith(".json") || ct.includes("application/json")) {
+                    if (endpoint.startsWith("galeri-manifest.json") || ct.includes("application/json")) {
                         const data = await res.json();
                         const arr = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
                         const cleaned = arr
                             .map(x => typeof x === "string" ? x : (x?.path || x?.url || x?.name || ""))
-                            .map(s => s.trim())
+                            .map(s => String(s || "").trim())
                             .filter(s => s && detectLocalMediaType(s));
                         if (cleaned.length > 0) return cleaned;
                     } else {
@@ -1889,10 +1904,14 @@
                 const mediaType = detectLocalMediaType(relPath);
                 if (!mediaType) return;
                 const cleanPath = normalizeMediaUrl(relPath, 1000);
-                if (existingUrls.has(cleanPath)) return;
+                if (!cleanPath || existingUrls.has(cleanPath)) return;
                 existingUrls.add(cleanPath);
 
-                const fileName = cleanPath.split("/").pop() || cleanPath;
+                let fileName = cleanPath.split("/").pop() || cleanPath;
+                try {
+                    fileName = decodeURIComponent(fileName);
+                } catch (_e) {}
+
                 localItems.push({
                     id: `local_galeri_${idx}_${fileName}`,
                     author: "Türkay",
@@ -1969,7 +1988,7 @@
             const zipName = "Bizim_Galeri_Anilarimiz.zip";
 
             if (targetList.length === 0) {
-                alert("İndirilecek medya bulunamadı sevgilim! 🥺");
+                showSyncToast("ZIP İndirme ⚠️", "İndirilecek medya bulunamadı sevgilim!", false);
                 return;
             }
 
@@ -2001,7 +2020,7 @@
             }
 
             if (addedCount === 0) {
-                alert("Tarayıcı kısıtlaması nedeniyle doğrudan ZIP oluşturulamadı sevgilim.");
+                showSyncToast("ZIP İndirme ⚠️", "Tarayıcı kısıtlaması nedeniyle doğrudan ZIP oluşturulamadı.", false);
                 return;
             }
 
@@ -2018,7 +2037,7 @@
             const progressText = document.getElementById('uploadProgressText');
             
             if (!fileInput || fileInput.files.length === 0) {
-                alert("Lütfen bir fotoğraf veya video seç sevgilim! 🥺");
+                showSyncToast("Medya Seçimi ⚠️", "Lütfen bir fotoğraf veya video seç sevgilim!", false);
                 return;
             }
 
@@ -2243,7 +2262,11 @@
 
                 let previewInner = "";
                 if (isVid) {
-                    const fileLabel = (displayUrl.split("/").pop() || item.caption || "Video").replace(/"/g, """);
+                    let rawLabel = displayUrl.split("/").pop() || item.caption || "Video";
+                    try {
+                        rawLabel = decodeURIComponent(rawLabel);
+                    } catch (_e) {}
+                    const fileLabel = rawLabel.replace(/"/g, "");
                     previewInner = `
                         <video src="${displayUrl}#t=0.5" preload="none" muted playsinline class="w-full h-full object-cover opacity-70"></video>
                         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col items-center justify-center p-2 text-center">
