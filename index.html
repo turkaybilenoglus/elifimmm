@@ -74,6 +74,11 @@
         .spin-vinyl {
             animation: vinylSpin 6s linear infinite;
         }
+        .ios-photo-card {
+            content-visibility: auto;
+            contain-intrinsic-size: 200px;
+            will-change: transform;
+        }
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -97,7 +102,6 @@
 
     <!-- Spotify Tarzı Gelişmiş Müzik Çalar -->
     <div class="fixed bottom-4 right-4 z-40">
-        <!-- Genişletilmiş Çalma Listesi Paneli -->
         <div id="spotifyExpandedPanel" class="glass-panel p-4 rounded-2xl w-72 mb-2 border border-rose-500/30 shadow-2xl hidden space-y-3">
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <span class="text-xs font-bold text-rose-200">🎶 Ortak Çalma Listemiz</span>
@@ -111,10 +115,8 @@
             <input type="range" id="songProgressBar" value="0" max="100" oninput="seekSong(this.value)" class="w-full accent-rose-500 h-1.5 bg-white/20 rounded-lg cursor-pointer">
         </div>
 
-        <!-- Alt Sabit Mini Player -->
         <div class="glass-panel p-3 rounded-2xl flex items-center gap-3 border border-rose-500/30 shadow-2xl">
             <audio id="bgMusic" ontimeupdate="updateProgress()" onended="nextSong()"></audio>
-            <!-- Vinyl Disk -->
             <div onclick="toggleSpotifyPanel()" class="w-10 h-10 rounded-full bg-zinc-900 border border-rose-500/50 flex items-center justify-center cursor-pointer shadow relative overflow-hidden group">
                 <div id="vinylDisk" class="text-sm text-rose-300">💿</div>
             </div>
@@ -159,7 +161,6 @@
                 <h1 class="romantic-font text-4xl md:text-5xl font-black text-white mb-2 drop-shadow-md">Elif & Türkay</h1>
                 <p class="text-pink-200/90 text-sm md:text-base font-medium max-w-lg mx-auto mb-6">Hayat eşim arkadaşımm sonsuza kadar hayatımın en güzel hediyesiii.</p>
                 
-                <!-- Live Counter (19 Nisan 2026 Sevgili Olma Tarihi) -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
                     <div class="glass-card p-3 rounded-2xl text-center border border-white/10">
                         <span id="daysCount" class="block text-2xl md:text-3xl font-black text-rose-300 font-mono">0</span>
@@ -377,7 +378,7 @@
             </div>
         </div>
 
-        <!-- YENİ SEKME: Demir İlacı Takip Alanı -->
+        <!-- SEKME: Demir İlacı Takip Alanı -->
         <div id="tab-medicine" class="hidden space-y-6">
             <div class="glass-panel p-6 md:p-8 rounded-3xl border border-pink-500/30 max-w-xl mx-auto text-center relative overflow-hidden">
                 <div class="absolute -top-10 -right-10 w-32 h-32 bg-pink-500/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -402,7 +403,6 @@
                     </div>
                 </div>
 
-                <!-- Son 7 Günlük Geçmiş Takvimi -->
                 <div class="text-left bg-black/40 p-4 rounded-2xl border border-white/10">
                     <span class="text-xs font-bold text-pink-300 block mb-3">📅 Son Günlerin Demir Karnesi</span>
                     <div id="medicineHistoryList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
@@ -410,7 +410,7 @@
             </div>
         </div>
 
-        <!-- Elif Siteye Girdiğinde Çıkacak Akıllı Demir İlacı Hatırlatıcı Modalı -->
+        <!-- Demir İlacı Hatırlatıcı Modalı -->
         <div id="medicineAlertModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md hidden">
             <div class="glass-panel p-8 rounded-3xl max-w-sm w-full text-center relative border border-pink-500/40 shadow-[0_0_50px_rgba(244,63,94,0.4)] animate-bounce">
                 <div class="text-5xl mb-3">💊💖</div>
@@ -463,20 +463,21 @@
             </div>
         </div>
 
-        <!-- SEKME 6: Galerimiz (ORTAK BULUT GALERİMİZ) -->
+        <!-- SEKME 6: Galerimiz (iPhone Galeri Akışı - Sadece Yerel / galeri Klasörü) -->
         <div id="tab-gallery" class="hidden space-y-6">
-            <div class="glass-panel p-6 md:p-8 rounded-3xl border border-rose-500/30 max-w-4xl mx-auto">
+            <div class="glass-panel p-6 md:p-8 rounded-3xl border border-rose-500/30 max-w-5xl mx-auto">
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
                     <div>
-                        <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold rounded-full">📸 Elif & Türkay Ortak Galeri</span>
+                        <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold rounded-full">📸 Elif & Türkay Galeri</span>
                         <h2 class="romantic-font text-2xl md:text-3xl font-bold text-white mt-1">Anı ve Medya Depomuz 🖼️</h2>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <!-- Seçili Filtreye Göre ZIP İndirme Butonu -->
+                        <button onclick="reloadLocalGalleryFolder()" class="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-pink-200 font-bold rounded-xl text-xs transition-all border border-white/10">
+                            🔄 Galeriyi Yenile
+                        </button>
                         <button onclick="downloadFilteredGalleryZip()" class="px-3.5 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow flex items-center gap-1">
                             <span>📦 Seçileni ZIP İndir</span>
                         </button>
-                        <!-- Filtreleme Butonları -->
                         <div class="flex gap-1 bg-black/40 p-1.5 rounded-2xl border border-white/10">
                             <button onclick="filterGallery('all')" id="filterBtn-all" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-rose-600 text-white shadow">💖 Bizimki</button>
                             <button onclick="filterGallery('Elif')" id="filterBtn-Elif" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all text-pink-300 hover:text-white">🌸 Elif'in</button>
@@ -485,18 +486,16 @@
                     </div>
                 </div>
 
-                <!-- iPhone Tarzı Tür Filtreleri (Tümü / Fotoğraflar / Videolar) -->
-                <div class="flex items-center justify-between gap-2 mb-6 bg-black/30 p-2 rounded-2xl border border-white/10">
+                <!-- iPhone Tarzı Tür Filtreleri (Hepsi / Fotoğraflar / Videolar) -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 bg-black/30 p-2 rounded-2xl border border-white/10">
                     <div class="flex gap-1">
                         <button onclick="filterMediaType('all')" id="mediaType-all" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition-all">Hepsi</button>
                         <button onclick="filterMediaType('image')" id="mediaType-image" class="px-4 py-1.5 rounded-xl text-xs font-bold text-pink-300 hover:text-white transition-all">📸 Fotoğraflar</button>
                         <button onclick="filterMediaType('video')" id="mediaType-video" class="px-4 py-1.5 rounded-xl text-xs font-bold text-pink-300 hover:text-white transition-all">🎥 Videolar</button>
                     </div>
-                    <span id="galleryCountText" class="text-xs text-pink-300/70 font-mono px-2">0 Medya</span>
+                    <span id="galleryCountText" class="text-xs text-pink-300/80 font-mono px-2">0 Medya</span>
                 </div>
 
-                <p class="text-xs text-pink-200/70 mb-6 text-center">Eklenen tüm anılar ortak bulutta senkronize edilir ve ikiniz de aynı galeride görüntülersiniz!</p>
-                
                 <!-- Medya Yükleme Paneli -->
                 <div class="glass-card p-5 rounded-2xl border border-white/10 space-y-4 mb-8">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -520,49 +519,9 @@
                     <p id="uploadProgressText" class="text-xs text-center text-pink-300 font-mono hidden"></p>
                 </div>
 
-                <!-- İmmich Paylaşılan Albüm Linkinden Tüm Fotoğrafları Çekme -->
-                <div class="glass-card p-5 rounded-2xl border border-emerald-500/30 space-y-3 mb-8">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                        <span class="text-xs font-bold text-emerald-300">🔗 İmmich Paylaşılan Albüm Linkinden Çek</span>
-                        <span class="text-[10px] text-pink-200/60">Albüm paylaşım linkini yapıştır ve tüm fotoğrafları getir</span>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-emerald-200 mb-1">İmmich Albüm Linki (Share URL):</label>
-                        <input type="text" id="immichAlbumShareUrl" placeholder="http://localhost:2283/share/xxxx veya https://.../s/xxxx" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-emerald-500 font-mono">
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <select id="immichAlbumAuthor" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
-                            <option value="Türkay">💙 Türkay</option>
-                            <option value="Elif">🌸 Elif</option>
-                        </select>
-                        <button onclick="loadFromImmichAlbumLink()" class="flex-1 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">📥 Albümdeki Tüm Fotoğrafları Çek</button>
-                    </div>
-                    <p id="immichAlbumStatusText" class="text-[11px] text-emerald-200/80 font-mono"></p>
-                </div>
-
-                <!-- GitHub Repo Klasöründen Otomatik Tüm Fotoğrafları Çekme -->
-                <div class="glass-card p-5 rounded-2xl border border-amber-500/40 space-y-3 mb-8">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                        <span class="text-xs font-bold text-amber-300">📂 GitHub Klasöründen Otomatik Çek (Önerilen)</span>
-                        <span class="text-[10px] text-pink-200/70">Klasördeki dosyaları tek tek URL yazmadan otomatik bulur</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <input type="text" id="ghRepoOwner" placeholder="GitHub Kullanıcı (örn: turkaybilenoglus)" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-amber-500 font-mono">
-                        <input type="text" id="ghRepoName" placeholder="Repo Adı (örn: turkaybilenoglus.github.io)" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-amber-500 font-mono">
-                        <input type="text" id="ghFolderPath" value="galeri" placeholder="Klasör (örn: galeri veya anilar)" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-pink-300/40 focus:outline-none focus:border-amber-500 font-mono">
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <select id="ghFolderAuthor" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
-                            <option value="Türkay">💙 Türkay</option>
-                            <option value="Elif">🌸 Elif</option>
-                        </select>
-                        <button onclick="loadFromGitHubFolder()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-500 to-rose-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow">🚀 Klasördeki Tüm Fotoğrafları Otomatik Getir</button>
-                    </div>
-                    <p id="ghFolderStatusText" class="text-[11px] text-amber-200/85 font-mono"></p>
-                </div>
-
-                <!-- iPhone Tarzı Akıcı Medya Grid Alanı -->
-                <div id="galleryContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+                <!-- iPhone Galeri Tarzı Akıcı Medya Grid Alanı -->
+                <div id="galleryContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-1.5 sm:gap-2"></div>
+                <div id="gallerySentinel" class="h-10 flex items-center justify-center text-xs text-pink-300/60 font-mono mt-4"></div>
             </div>
         </div>
 
@@ -586,7 +545,7 @@
 
     </div>
 
-    <!-- ARKAPLAN SENKRONİZASYON & YÜKLEME STATUS BAR (MODERN TOAST) -->
+    <!-- ARKAPLAN SENKRONİZASYON & YÜKLEME STATUS BAR -->
     <div id="syncStatusToast" class="fixed bottom-4 left-4 z-50 glass-panel px-4 py-2.5 rounded-2xl border border-rose-500/40 shadow-2xl flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0">
         <div id="syncStatusSpinner" class="w-4 h-4 border-2 border-rose-400 border-t-transparent rounded-full animate-spin"></div>
         <div class="text-xs">
@@ -658,7 +617,6 @@
     <!-- iPhone Tarzı Tam Ekran Işık Kutusu (Lightbox) Modal -->
     <div id="lightboxModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-xl hidden p-4">
         <div class="relative max-w-4xl w-full h-full flex flex-col items-center justify-center">
-            <!-- Üst Kontroller -->
             <div class="absolute top-4 left-4 right-4 flex items-center justify-between z-20 bg-black/40 backdrop-blur-md p-3 rounded-2xl border border-white/10">
                 <div class="flex items-center gap-2">
                     <span id="lightboxAuthor" class="px-3 py-1 bg-rose-600/80 text-white text-xs font-bold rounded-full">🌸 Elif</span>
@@ -667,18 +625,12 @@
                 <button onclick="closeLightbox()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center font-bold text-sm transition-all">✕</button>
             </div>
 
-            <!-- Medya Gösterim Alanı -->
             <div class="relative flex-1 flex items-center justify-center w-full my-12 overflow-hidden">
                 <button onclick="prevLightboxItem()" class="absolute left-2 z-10 w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 text-white text-xl flex items-center justify-center border border-white/20 shadow-lg transition-all">‹</button>
-                
-                <div id="lightboxContentContainer" class="max-h-[75vh] max-w-full flex items-center justify-center">
-                    <!-- Dinamik İçerik -->
-                </div>
-
+                <div id="lightboxContentContainer" class="max-h-[75vh] max-w-full flex items-center justify-center"></div>
                 <button onclick="nextLightboxItem()" class="absolute right-2 z-10 w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 text-white text-xl flex items-center justify-center border border-white/20 shadow-lg transition-all">›</button>
             </div>
 
-            <!-- Alt Başlık ve Silme -->
             <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between z-20 bg-black/40 backdrop-blur-md p-4 rounded-2xl border border-white/10">
                 <p id="lightboxCaption" class="text-sm text-white font-medium italic">Açıklama</p>
                 <button onclick="deleteCurrentLightboxItem()" class="px-4 py-2 bg-rose-600/30 hover:bg-rose-600/50 border border-rose-500/40 text-rose-200 text-xs font-bold rounded-xl transition-all">🗑️ Medyayı Sil</button>
@@ -778,7 +730,9 @@
                 if (item && item.id !== undefined) byId.set(String(item.id), item);
             });
             cloudItems.forEach(item => {
-                if (item && item.id !== undefined) byId.set(String(item.id), item);
+                if (item && item.id !== undefined && !isAaeMedia(item)) {
+                    byId.set(String(item.id), item);
+                }
             });
             return Array.from(byId.values());
         }
@@ -840,12 +794,9 @@
                     loadMedicineTracker();
                     loadBottles();
                     loadDictionary();
-                    hydrateImmichInputs();
-            hydrateAlbumShareInputs();
-            hydrateGitHubFolderInputs();
-            if (galleryList.length !== oldGalleryLen) {
-                loadGallery();
-            }
+                    if (galleryList.length !== oldGalleryLen) {
+                        loadGallery();
+                    }
                     loadBucketList();
                 }
             } catch (err) {
@@ -1020,7 +971,6 @@
                 document.getElementById('mainApp').classList.remove('hidden');
                 loadAllData();
                 loadSong(0);
-                autoShowImmichMedia();
                 loadFromCloud();
                 checkMedicinePrompt();
             } else {
@@ -1040,7 +990,9 @@
             const activeBtn = document.getElementById('btn-' + tabName);
             if (activeTab) activeTab.classList.remove('hidden');
             if (activeBtn) activeBtn.className = "px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg";
-            if (tabName === 'gallery') { loadGallery(); autoShowImmichMedia(); }
+            if (tabName === 'gallery') {
+                reloadLocalGalleryFolder();
+            }
         }
 
         // --- NERGİS SERASI ---
@@ -1789,517 +1741,35 @@
             });
         }
 
+        // --- YEREL GALERİ (/galeri) & iPHONE TARZI AKICI GÖRÜNÜM ---
+        const AAE_FILE_RE = /\.aae(\?|#|$)/i;
+        const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|heic|heif|dng)(\?|#|$)/i;
+        const VIDEO_EXT_RE = /\.(mp4|mov|webm|m4v|mkv|3gp)(\?|#|$)/i;
 
-        // --- İMMİCH CANLI VERİ ÇEKME SİSTEMİ ---
-        const IMMICH_CFG_KEY = 'immich_gallery_cfg_v1';
-
-        function getImmichConfig() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(IMMICH_CFG_KEY)) || {};
-                return {
-                    baseUrl: saved.baseUrl || "http://localhost:2283",
-                    apiKey: saved.apiKey || "nepeEtEc9V1xfb5ajQ0Zoau3owQJPzfRcPWNBlaIT0Y",
-                    author: saved.author || "Türkay"
-                };
-            } catch (e) {
-                return {
-                    baseUrl: "http://localhost:2283",
-                    apiKey: "nepeEtEc9V1xfb5ajQ0Zoau3owQJPzfRcPWNBlaIT0Y",
-                    author: "Türkay"
-                };
-            }
+        function isAaeMedia(target) {
+            if (!target) return false;
+            const raw = typeof target === "string"
+                ? target
+                : `${target.name || ""} ${target.path || ""} ${target.url || ""}`;
+            return AAE_FILE_RE.test(raw.trim());
         }
 
-        function saveImmichConfig() {
-            const urlEl = document.getElementById('immichBaseUrl');
-            const keyEl = document.getElementById('immichApiKey');
-            const authEl = document.getElementById('immichDefaultAuthor');
-            const statusEl = document.getElementById('immichStatusText');
-
-            const cfg = {
-                baseUrl: urlEl ? urlEl.value.trim().replace(/\/+$/, "") : "",
-                apiKey: keyEl ? keyEl.value.trim() : "",
-                author: authEl ? authEl.value : "Türkay"
-            };
-            localStorage.setItem(IMMICH_CFG_KEY, JSON.stringify(cfg));
-            if (statusEl) statusEl.innerText = "İmmich bağlantı ayarları kaydedildi. ✔";
+        function detectLocalMediaType(pathOrName) {
+            const clean = String(pathOrName || "").trim();
+            if (!clean || isAaeMedia(clean)) return null;
+            if (VIDEO_EXT_RE.test(clean)) return "video";
+            if (IMAGE_EXT_RE.test(clean)) return "image";
+            return null;
         }
 
-        function hydrateImmichInputs() {
-            const cfg = getImmichConfig();
-            const urlEl = document.getElementById('immichBaseUrl');
-            const keyEl = document.getElementById('immichApiKey');
-            const authEl = document.getElementById('immichDefaultAuthor');
-            if (urlEl && cfg.baseUrl) urlEl.value = cfg.baseUrl;
-            if (keyEl && cfg.apiKey) keyEl.value = cfg.apiKey;
-            if (authEl && cfg.author) authEl.value = cfg.author;
-        }
-
-        async function fetchImmichAssetsList(baseUrl, apiKey) {
-            const headers = { "Accept": "application/json" };
-            if (apiKey) headers["x-api-key"] = apiKey;
-
-            // 1. Yeni İmmich API (/api/search/metadata) - sayfalama ile tüm varlıkları çek
-            try {
-                let allItems = [];
-                let page = 1;
-                const pageSize = 250;
-                while (true) {
-                    const res = await fetch(`${baseUrl}/api/search/metadata`, {
-                        method: "POST",
-                        headers: { ...headers, "Content-Type": "application/json" },
-                        body: JSON.stringify({ size: pageSize, page })
-                    });
-                    if (!res.ok) break;
-                    const data = await res.json();
-                    const items = Array.isArray(data?.assets?.items) ? data.assets.items : (Array.isArray(data) ? data : null);
-                    if (!items || items.length === 0) break;
-                    allItems.push(...items);
-                    if (items.length < pageSize) break;
-                    page++;
-                }
-                if (allItems.length > 0) return allItems;
-            } catch (e) {}
-
-            // 2. Klasik /api/assets endpointi - tüm kayıtları döndür
-            const res2 = await fetch(`${baseUrl}/api/assets`, { method: "GET", headers });
-            if (!res2.ok) {
-                throw new Error(`HTTP ${res2.status}`);
-            }
-            const data2 = await res2.json();
-            if (Array.isArray(data2)) return data2;
-            if (Array.isArray(data2?.items)) return data2.items;
-            return [];
-        }
-
-        async function loadFromImmich() {
-            saveImmichConfig();
-            const cfg = getImmichConfig();
-            const statusEl = document.getElementById('immichStatusText');
-
-            if (!cfg.baseUrl) {
-                if (statusEl) statusEl.innerText = "Önce İmmich sunucu adresini gir (örn: http://localhost:2283).";
-                return;
-            }
-
-            showSyncToast("İmmich Bağlantısı", "Tüm fotoğraf ve videolar çekiliyor...", true);
-            if (statusEl) statusEl.innerText = "İmmich sunucusundan tüm varlıklar çekiliyor...";
-
-            try {
-                const assets = await fetchImmichAssetsList(cfg.baseUrl, cfg.apiKey);
-                if (!Array.isArray(assets) || assets.length === 0) {
-                    if (statusEl) statusEl.innerText = "İmmich'ten medya bulunamadı veya erişim reddedildi.";
-                    showSyncToast("İmmich", "Medya bulunamadı", false);
-                    return;
-                }
-
-                const existingIds = new Set(galleryList.map(x => String(x.id)));
-                let addedCount = 0;
-
-                assets.forEach((asset) => {
-                    if (!asset || !asset.id) return;
-                    const itemId = `immich_${asset.id}`;
-                    if (existingIds.has(itemId)) return;
-
-                    const isVideo = asset.type === "VIDEO" || (typeof asset.originalMimeType === "string" && asset.originalMimeType.startsWith("video/"));
-                    const thumbUrl = `${cfg.baseUrl}/api/assets/${asset.id}/thumbnail?size=preview${cfg.apiKey ? `&apiKey=${encodeURIComponent(cfg.apiKey)}` : ""}`;
-                    const origUrl = `${cfg.baseUrl}/api/assets/${asset.id}/original${cfg.apiKey ? `?apiKey=${encodeURIComponent(cfg.apiKey)}` : ""}`;
-                    const dateStr = asset.fileCreatedAt
-                        ? new Date(asset.fileCreatedAt).toLocaleDateString('tr-TR')
-                        : new Date().toLocaleDateString('tr-TR');
-                    const caption = asset.exifInfo?.description || asset.originalFileName || "İmmich Anısı ✨";
-
-                    galleryList.unshift({
-                        id: itemId,
-                        author: cfg.author,
-                        type: isVideo ? "video" : "image",
-                        url: isVideo ? origUrl : thumbUrl,
-                        caption: caption,
-                        date: dateStr,
-                        diskId: "immich"
-                    });
-                    existingIds.add(itemId);
-                    addedCount++;
-                });
-
-                try {
-                    localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
-                } catch (e) {}
-
-                loadGallery();
-                if (addedCount > 0) {
-                    syncWithCloud();
-                    if (statusEl) statusEl.innerText = `İmmich'ten ${addedCount} yeni medya çekildi ve galeride gösteriliyor! 🎉`;
-                    showSyncToast("İmmich Senkronize ✔", `${addedCount} yeni anı eklendi 💖`, false);
-                } else {
-                    if (statusEl) statusEl.innerText = `İmmich tarandı (${assets.length} kayıt), yeni eklenecek medya yoktu.`;
-                    showSyncToast("İmmich Güncel ✔", "Yeni medya bulunmadı", false);
-                }
-            } catch (err) {
-                console.error("Immich çekim hatası:", err);
-                if (statusEl) {
-                    statusEl.innerText = `Bağlantı/CORS hatası (${err.message}). İmmich adresinin erişilebilir olduğundan ve CORS/API anahtarının doğru olduğundan emin ol.`;
-                }
-                showSyncToast("İmmich Hatası ❌", "Sunucuya erişilemedi", false);
-            }
-        }
-
-        // --- İMMİCH PAYLAŞILAN ALBÜM LİNKİNDEN ÇEKME ---
-        const IMMICH_ALBUM_KEY = 'immich_album_share_cfg_v1';
-
-        function parseImmichShareUrl(rawUrl) {
-            if (!rawUrl) return null;
-            const cleaned = rawUrl.trim();
-            const m = cleaned.match(/^(https?:\/\/[^\/\s]+)\/(?:share|s)\/([^\/\s?#]+)/i);
-            if (!m) return null;
-            return {
-                origin: m[1].replace(/\/+$/, ""),
-                token: m[2]
-            };
-        }
-
-        function hydrateAlbumShareInputs() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(IMMICH_ALBUM_KEY)) || {};
-                const urlEl = document.getElementById('immichAlbumShareUrl');
-                const authEl = document.getElementById('immichAlbumAuthor');
-                if (urlEl && saved.shareUrl) urlEl.value = saved.shareUrl;
-                if (authEl && saved.author) authEl.value = saved.author;
-            } catch (e) {}
-        }
-
-        async function loadFromImmichAlbumLink() {
-            const urlEl = document.getElementById('immichAlbumShareUrl');
-            const authEl = document.getElementById('immichAlbumAuthor');
-            const statusEl = document.getElementById('immichAlbumStatusText');
-            const rawUrl = urlEl ? urlEl.value.trim() : "";
-            const author = authEl ? authEl.value : "Türkay";
-
-            const parsed = parseImmichShareUrl(rawUrl);
-            if (!parsed) {
-                if (statusEl) statusEl.innerText = "Geçerli bir Immich paylaşım linki gir (örn: http://localhost:2283/share/TOKEN veya .../s/TOKEN).";
-                return;
-            }
-
-            try {
-                localStorage.setItem(IMMICH_ALBUM_KEY, JSON.stringify({ shareUrl: rawUrl, author }));
-            } catch (e) {}
-
-            showSyncToast("İmmich Albüm", "Albümdeki fotoğraflar çekiliyor...", true);
-            if (statusEl) statusEl.innerText = "Paylaşılan albüm verisi okunuyor...";
-
-            try {
-                const keyParam = `key=${encodeURIComponent(parsed.token)}`;
-                let albumData = null;
-
-                // Yeni ve eski paylaşım endpointlerini sırayla dene
-                const endpoints = [
-                    `${parsed.origin}/api/shared-links/me?${keyParam}`,
-                    `${parsed.origin}/api/albums/share?${keyParam}`,
-                    `${parsed.origin}/api/share-link?${keyParam}`
-                ];
-
-                for (const ep of endpoints) {
-                    try {
-                        const res = await fetch(ep, { headers: { "Accept": "application/json" } });
-                        if (res.ok) {
-                            albumData = await res.json();
-                            break;
-                        }
-                    } catch (e) {}
-                }
-
-                const assets = Array.isArray(albumData?.album?.assets)
-                    ? albumData.album.assets
-                    : (Array.isArray(albumData?.assets) ? albumData.assets : []);
-
-                if (!Array.isArray(assets) || assets.length === 0) {
-                    if (statusEl) statusEl.innerText = "Albümdeki varlık listesi alınamadı. Linkin açık (public) olduğundan ve tarayıcı/CORS erişiminin açık olduğundan emin ol.";
-                    showSyncToast("İmmich Albüm", "Varlık bulunamadı", false);
-                    return;
-                }
-
-                const existingIds = new Set(galleryList.map(x => String(x.id)));
-                let addedCount = 0;
-
-                assets.forEach((asset) => {
-                    if (!asset || !asset.id) return;
-                    const itemId = `immich_album_${parsed.token}_${asset.id}`;
-                    if (existingIds.has(itemId)) return;
-
-                    const isVideo = asset.type === "VIDEO" || (typeof asset.originalMimeType === "string" && asset.originalMimeType.startsWith("video/"));
-                    const thumbUrl = `${parsed.origin}/api/assets/${asset.id}/thumbnail?size=preview&${keyParam}`;
-                    const origUrl = `${parsed.origin}/api/assets/${asset.id}/original?${keyParam}`;
-                    const dateStr = asset.fileCreatedAt
-                        ? new Date(asset.fileCreatedAt).toLocaleDateString('tr-TR')
-                        : new Date().toLocaleDateString('tr-TR');
-                    const caption = asset.exifInfo?.description || asset.originalFileName || (albumData?.album?.albumName ? `${albumData.album.albumName} ✨` : "Albüm Anısı ✨");
-
-                    galleryList.unshift({
-                        id: itemId,
-                        author: author,
-                        type: isVideo ? "video" : "image",
-                        url: isVideo ? origUrl : thumbUrl,
-                        caption: caption,
-                        date: dateStr,
-                        diskId: "immich_album"
-                    });
-                    existingIds.add(itemId);
-                    addedCount++;
-                });
-
-                try {
-                    localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
-                } catch (e) {}
-
-                loadGallery();
-                if (addedCount > 0) {
-                    syncWithCloud();
-                    if (statusEl) statusEl.innerText = `Albümden ${addedCount} yeni medya çekildi ve galeride gösteriliyor! 🎉`;
-                    showSyncToast("Albüm Senkronize ✔", `${addedCount} yeni anı eklendi 💖`, false);
-                } else {
-                    if (statusEl) statusEl.innerText = `Albüm tarandı (${assets.length} öğe), eklenecek yeni fotoğraf yoktu.`;
-                    showSyncToast("Albüm Güncel ✔", "Yeni fotoğraf yok", false);
-                }
-            } catch (err) {
-                console.error("Albüm linki çekim hatası:", err);
-                if (statusEl) {
-                    statusEl.innerText = `Albüm linkine erişilemedi (${err.message}). Linkin dışarıdan veya tarayıcıdan erişilebilir olduğundan emin ol.`;
-                }
-                showSyncToast("Albüm Hatası ❌", "Linke erişilemedi", false);
-            }
-        }
-
-        // --- GİTHUB REPO KLASÖRÜNDEN OTOMATİK MEDYA ÇEKME ---
-        const GH_FOLDER_CFG_KEY = 'gh_folder_gallery_cfg_v1';
-
-        function inferGitHubRepoInfo() {
-            const host = window.location.hostname || "";
-            const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
-            let owner = "";
-            let repo = "";
-
-            if (host.endsWith(".github.io")) {
-                owner = host.replace(".github.io", "");
-                if (pathParts.length > 0 && !pathParts[0].endsWith(".html")) {
-                    repo = pathParts[0];
-                } else {
-                    repo = host;
-                }
-            }
-            return { owner, repo, folder: "galeri", author: "Türkay" };
-        }
-
-        function hydrateGitHubFolderInputs() {
-            try {
-                const inferred = inferGitHubRepoInfo();
-                const saved = JSON.parse(localStorage.getItem(GH_FOLDER_CFG_KEY)) || {};
-                const cfg = {
-                    owner: saved.owner || inferred.owner,
-                    repo: saved.repo || inferred.repo,
-                    folder: saved.folder || inferred.folder,
-                    author: saved.author || inferred.author
-                };
-                const ownerEl = document.getElementById('ghRepoOwner');
-                const repoEl = document.getElementById('ghRepoName');
-                const folderEl = document.getElementById('ghFolderPath');
-                const authEl = document.getElementById('ghFolderAuthor');
-                if (ownerEl && cfg.owner) ownerEl.value = cfg.owner;
-                if (repoEl && cfg.repo) repoEl.value = cfg.repo;
-                if (folderEl && cfg.folder) folderEl.value = cfg.folder;
-                if (authEl && cfg.author) authEl.value = cfg.author;
-            } catch (e) {}
-        }
-
-        async function loadFromGitHubFolder() {
-            const ownerEl = document.getElementById('ghRepoOwner');
-            const repoEl = document.getElementById('ghRepoName');
-            const folderEl = document.getElementById('ghFolderPath');
-            const authEl = document.getElementById('ghFolderAuthor');
-            const statusEl = document.getElementById('ghFolderStatusText');
-
-            const inferred = inferGitHubRepoInfo();
-            const owner = (ownerEl && ownerEl.value.trim()) || inferred.owner;
-            const repo = (repoEl && repoEl.value.trim()) || inferred.repo;
-            const folder = (folderEl ? folderEl.value.trim().replace(/^\/+|\/+$/g, "") : "galeri");
-            const author = authEl ? authEl.value : "Türkay";
-
-            if (!owner || !repo) {
-                if (statusEl) statusEl.innerText = "GitHub kullanıcı adı ve repo adını gir (örn: turkaybilenoglus ve turkaybilenoglus.github.io).";
-                return;
-            }
-
-            try {
-                localStorage.setItem(GH_FOLDER_CFG_KEY, JSON.stringify({ owner, repo, folder, author }));
-            } catch (e) {}
-
-            showSyncToast("GitHub Klasörü", "Fotoğraflar taranıyor...", true);
-            if (statusEl) statusEl.innerText = "GitHub deposundaki klasör taranıyor...";
-
-            try {
-                const encodedPath = folder ? folder.split("/").map(encodeURIComponent).join("/") : "";
-                const apiUrl = encodedPath
-                    ? `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`
-                    : `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`;
-
-                const res = await fetch(apiUrl, { headers: { "Accept": "application/vnd.github+json" } });
-                if (!res.ok) {
-                    throw new Error(`GitHub API HTTP ${res.status}`);
-                }
-
-                const entries = await res.json();
-                if (!Array.isArray(entries)) {
-                    throw new Error("Klasör içeriği liste olarak dönmedi.");
-                }
-
-                const mediaEntries = entries.filter(item =>
-                    item &&
-                    item.type === "file" &&
-                    /\.(jpg|jpeg|png|webp|gif|mp4|mov|webm|m4v)$/i.test(item.name || "")
-                );
-
-                if (mediaEntries.length === 0) {
-                    if (statusEl) statusEl.innerText = `"${folder || '/'}" klasöründe fotoğraf/video dosyası bulunamadı.`;
-                    showSyncToast("GitHub Klasörü", "Medya bulunamadı", false);
-                    return;
-                }
-
-                const existingUrls = new Set(galleryList.map(x => String(x.url)));
-                let addedCount = 0;
-
-                mediaEntries.forEach((fileObj) => {
-                    const relPath = fileObj.path || (folder ? `${folder}/${fileObj.name}` : fileObj.name);
-                    if (existingUrls.has(relPath)) return;
-
-                    const isVideo = /\.(mp4|mov|webm|m4v)$/i.test(fileObj.name || "");
-                    const fileDate = extractFilenameDate(fileObj.name || "");
-
-                    galleryList.unshift({
-                        id: `gh_${owner}_${repo}_${fileObj.sha || relPath}`,
-                        author: author,
-                        type: isVideo ? "video" : "image",
-                        url: relPath,
-                        caption: "Anımız ✨",
-                        date: fileDate,
-                        diskId: "github_repo"
-                    });
-                    existingUrls.add(relPath);
-                    addedCount++;
-                });
-
-                try {
-                    localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
-                } catch (e) {}
-
-                loadGallery();
-                if (addedCount > 0) {
-                    syncWithCloud();
-                    if (statusEl) statusEl.innerText = `"${folder || '/'}" klasöründen ${addedCount} yeni fotoğraf/video otomatik eklendi! 🎉`;
-                    showSyncToast("GitHub Senkronize ✔", `${addedCount} yeni anı eklendi 💖`, false);
-                } else {
-                    if (statusEl) statusEl.innerText = `"${folder || '/'}" klasörü tarandı (${mediaEntries.length} dosya), yeni eklenecek dosya yoktu.`;
-                    showSyncToast("Galeri Güncel ✔", "Yeni dosya yok", false);
-                }
-            } catch (err) {
-                console.error("GitHub klasör çekim hatası:", err);
-                if (statusEl) {
-                    statusEl.innerText = `Klasör okunamadı (${err.message}). Repo public olmalı ve klasör adı doğru olmalıdır.`;
-                }
-                showSyncToast("GitHub Hatası ❌", "Klasör okunamadı", false);
-            }
-        }
-
-
-        const DEFAULT_IMMICH_TUNNEL_URL = "https://model-redhead-mpegs-surfaces.trycloudflare.com";
-        const DEFAULT_IMMICH_API_KEY = "nepeEtEc9V1xfb5ajQ0Zoau3owQJPzfRcPWNBlaIT0Y";
-        let immichAutoSyncInFlight = false;
-
-        async function autoShowImmichMedia(forceRefresh = false) {
-            if (immichAutoSyncInFlight) return;
-            immichAutoSyncInFlight = true;
-            try {
-                const cfg = getImmichConfig();
-                const baseUrl = (cfg.baseUrl && cfg.baseUrl.includes("trycloudflare.com"))
-                    ? cfg.baseUrl
-                    : DEFAULT_IMMICH_TUNNEL_URL;
-                const key = cfg.apiKey || DEFAULT_IMMICH_API_KEY;
-
-                localStorage.setItem(IMMICH_CFG_KEY, JSON.stringify({
-                    baseUrl: baseUrl,
-                    apiKey: key,
-                    author: cfg.author || "Türkay"
-                }));
-
-                const assets = await fetchImmichAssetsList(baseUrl, key);
-                if (!Array.isArray(assets) || assets.length === 0) return;
-
-                const existingIds = new Set(galleryList.map(x => String(x.id)));
-                let addedCount = 0;
-
-                assets.forEach((asset) => {
-                    if (!asset || !asset.id) return;
-                    const itemId = `immich_${asset.id}`;
-                    if (existingIds.has(itemId)) return;
-
-                    const isVideo = asset.type === "VIDEO" || (typeof asset.originalMimeType === "string" && asset.originalMimeType.startsWith("video/"));
-                    const thumbUrl = `${baseUrl}/api/assets/${asset.id}/thumbnail?size=preview${key ? `&apiKey=${encodeURIComponent(key)}` : ""}`;
-                    const origUrl = `${baseUrl}/api/assets/${asset.id}/original${key ? `?apiKey=${encodeURIComponent(key)}` : ""}`;
-                    const dateStr = asset.fileCreatedAt
-                        ? new Date(asset.fileCreatedAt).toLocaleDateString('tr-TR')
-                        : new Date().toLocaleDateString('tr-TR');
-                    const caption = asset.exifInfo?.description || asset.originalFileName || "İmmich Anısı ✨";
-
-                    galleryList.unshift({
-                        id: itemId,
-                        author: cfg.author || "Türkay",
-                        type: isVideo ? "video" : "image",
-                        url: isVideo ? origUrl : thumbUrl,
-                        caption: caption,
-                        date: dateStr,
-                        diskId: "immich"
-                    });
-                    existingIds.add(itemId);
-                    addedCount++;
-                });
-
-                if (addedCount > 0 || forceRefresh) {
-                    try {
-                        localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
-                    } catch (e) {}
-                    loadGallery();
-                }
-            } catch (e) {
-                console.log("Otomatik İmmich çekimi beklemede:", e);
-            } finally {
-                immichAutoSyncInFlight = false;
-            }
-        }
-
-        // --- DİNAMİK BULUT GALERİ SİSTEMİ (GITHUB & CLOUD UYUMLU) ---
-        let galleryList = JSON.parse(localStorage.getItem('our_gallery_v1')) || [
-            {
-                id: 1718000001,
-                author: "Elif",
-                type: "image",
-                url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=800&auto=format&fit=crop&q=60",
-                caption: "İlk kahve içtiğimiz o unutulmaz gün ✨",
-                date: "28.03.2026"
-            },
-            {
-                id: 1718000002,
-                author: "Türkay",
-                type: "image",
-                url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=800&auto=format&fit=crop&q=60",
-                caption: "19 Nisan başlangıcımız...",
-                date: "19.04.2026"
-            }
-        ];
+        let galleryList = JSON.parse(localStorage.getItem('our_gallery_v1')) || [];
         let currentGalleryFilter = 'all';
         let currentMediaTypeFilter = 'all';
         let currentLightboxIndex = 0;
         let activeLightboxList = [];
-        const GALLERY_PAGE_SIZE = 36;
-        let galleryVisibleCount = GALLERY_PAGE_SIZE;
+        const GALLERY_BATCH_SIZE = 45;
+        let galleryVisibleCount = GALLERY_BATCH_SIZE;
+        let galleryObserver = null;
 
         function normalizeMediaUrl(rawUrl, width = 1000) {
             if (!rawUrl || typeof rawUrl !== "string") return "";
@@ -2313,7 +1783,6 @@
                 const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
                 if (match) return `https://lh3.googleusercontent.com/d/${match[1]}=w${width}`;
             }
-            // GitHub Pages üzerindeki göreceli klasör/dosya yollarını (örn: "galeri/img1.jpg" veya "./img1.jpg") koru
             if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith("data:")) {
                 return trimmed.replace(/^\.\//, "");
             }
@@ -2322,16 +1791,135 @@
 
         function extractFilenameDate(filename) {
             if (!filename) return new Date().toLocaleDateString('tr-TR');
-            const m = filename.match(/^(\d{4})_(\d{2})_(\d{2})_(\d{2})_(\d{2})_(\d{2})/);
+            const base = filename.split("/").pop() || filename;
+            const m = base.match(/^(\d{4})_(\d{2})_(\d{2})_(\d{2})_(\d{2})_(\d{2})/);
             if (m) {
                 return `${m[3]}.${m[2]}.${m[1]}`;
             }
             return new Date().toLocaleDateString('tr-TR');
         }
 
+        function parseGalleryListingHtml(htmlText) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, "text/html");
+            const links = Array.from(doc.querySelectorAll("a[href]"));
+            const paths = [];
+            for (const a of links) {
+                const href = (a.getAttribute("href") || "").trim();
+                if (!href || href === "../" || href.endsWith("/")) continue;
+                const cleanName = decodeURIComponent(href.split("?")[0].replace(/^\.\//, ""));
+                if (detectLocalMediaType(cleanName)) {
+                    paths.push(`galeri/${cleanName.replace(/^galeri\//i, "")}`);
+                }
+            }
+            return paths;
+        }
+
+        async function fetchLocalGaleriFiles() {
+            // 1. Varsa yerel manifest veya dizin listesini kontrol et
+            const candidateLists = ["galeri-manifest.json", "galeri/"];
+            for (const endpoint of candidateLists) {
+                try {
+                    const res = await fetch(endpoint, { cache: "no-store" });
+                    if (!res.ok) continue;
+                    const ct = res.headers.get("content-type") || "";
+                    if (endpoint.endsWith(".json") || ct.includes("application/json")) {
+                        const data = await res.json();
+                        const arr = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
+                        const cleaned = arr
+                            .map(x => typeof x === "string" ? x : (x?.path || x?.url || x?.name || ""))
+                            .map(s => s.trim())
+                            .filter(s => s && detectLocalMediaType(s));
+                        if (cleaned.length > 0) return cleaned;
+                    } else {
+                        const html = await res.text();
+                        const parsed = parseGalleryListingHtml(html);
+                        if (parsed.length > 0) return parsed;
+                    }
+                } catch (e) {}
+            }
+
+            // 2. GitHub repo'daysa /galeri ağacını tam (recursive) tarayıp tüm foto ve videoları getir
+            const host = window.location.hostname || "";
+            const parts = (window.location.pathname || "").split("/").filter(Boolean);
+            if (host.endsWith(".github.io")) {
+                const owner = host.replace(".github.io", "");
+                const repo = (parts.length > 0 && !parts[0].endsWith(".html")) ? parts[0] : host;
+                try {
+                    const branchRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+                        headers: { "Accept": "application/vnd.github+json" }
+                    });
+                    if (branchRes.ok) {
+                        const repoInfo = await branchRes.json();
+                        const branch = repoInfo.default_branch || "main";
+                        const treeRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`, {
+                            headers: { "Accept": "application/vnd.github+json" }
+                        });
+                        if (treeRes.ok) {
+                            const treeDataObj = await treeRes.json();
+                            if (Array.isArray(treeDataObj.tree)) {
+                                return treeDataObj.tree
+                                    .filter(node => node && node.type === "blob" && /^galeri\//i.test(node.path || ""))
+                                    .map(node => node.path)
+                                    .filter(p => detectLocalMediaType(p));
+                            }
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return [];
+        }
+
+        async function reloadLocalGalleryFolder() {
+            const diskFiles = await fetchLocalGaleriFiles();
+            if (diskFiles.length === 0) {
+                loadGallery();
+                return;
+            }
+
+            const existingUrls = new Set(
+                galleryList
+                    .filter(item => item && !isAaeMedia(item))
+                    .map(item => normalizeMediaUrl(item.url, 1000))
+            );
+
+            const localItems = [];
+            diskFiles.forEach((relPath, idx) => {
+                const mediaType = detectLocalMediaType(relPath);
+                if (!mediaType) return;
+                const cleanPath = normalizeMediaUrl(relPath, 1000);
+                if (existingUrls.has(cleanPath)) return;
+                existingUrls.add(cleanPath);
+
+                const fileName = cleanPath.split("/").pop() || cleanPath;
+                localItems.push({
+                    id: `local_galeri_${idx}_${fileName}`,
+                    author: "Türkay",
+                    type: mediaType,
+                    url: cleanPath,
+                    caption: fileName,
+                    date: extractFilenameDate(fileName),
+                    diskId: "local_galeri"
+                });
+            });
+
+            if (localItems.length > 0) {
+                localItems.sort((a, b) => b.url.localeCompare(a.url));
+                galleryList = [...localItems, ...galleryList.filter(x => !isAaeMedia(x))];
+                try {
+                    localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
+                } catch (e) {}
+            } else {
+                galleryList = galleryList.filter(x => !isAaeMedia(x));
+            }
+
+            loadGallery();
+        }
+
         function filterGallery(filter) {
             currentGalleryFilter = filter;
-            galleryVisibleCount = GALLERY_PAGE_SIZE;
+            galleryVisibleCount = GALLERY_BATCH_SIZE;
             ['all', 'Elif', 'Türkay'].forEach(f => {
                 const btn = document.getElementById('filterBtn-' + f);
                 if (btn) {
@@ -2347,7 +1935,7 @@
 
         function filterMediaType(type) {
             currentMediaTypeFilter = type;
-            galleryVisibleCount = GALLERY_PAGE_SIZE;
+            galleryVisibleCount = GALLERY_BATCH_SIZE;
             ['all', 'image', 'video'].forEach(t => {
                 const btn = document.getElementById('mediaType-' + t);
                 if (btn) {
@@ -2362,19 +1950,23 @@
         }
 
         function getFilteredGalleryItems() {
-            let list = galleryList;
+            let list = (Array.isArray(galleryList) ? galleryList : []).filter(m => {
+                if (!m || isAaeMedia(m)) return false;
+                const t = m.type || detectLocalMediaType(m.url);
+                return t === "image" || t === "video";
+            });
             if (currentGalleryFilter !== 'all') {
                 list = list.filter(m => m.author === currentGalleryFilter);
             }
             if (currentMediaTypeFilter !== 'all') {
-                list = list.filter(m => m.type === currentMediaTypeFilter);
+                list = list.filter(m => (m.type || detectLocalMediaType(m.url)) === currentMediaTypeFilter);
             }
             return list;
         }
 
         async function downloadFilteredGalleryZip() {
-            let targetList = getFilteredGalleryItems();
-            let zipName = "Bizim_Galeri_Anilarimiz.zip";
+            const targetList = getFilteredGalleryItems();
+            const zipName = "Bizim_Galeri_Anilarimiz.zip";
 
             if (targetList.length === 0) {
                 alert("İndirilecek medya bulunamadı sevgilim! 🥺");
@@ -2396,7 +1988,7 @@
                         zip.file(safeName, base64Data, { base64: true });
                         addedCount++;
                     }
-                } else if (/^https?:\/\//i.test(resolvedUrl)) {
+                } else {
                     try {
                         const resp = await fetch(resolvedUrl);
                         if (resp.ok) {
@@ -2404,14 +1996,12 @@
                             zip.file(safeName, blob);
                             addedCount++;
                         }
-                    } catch (e) {
-                        console.log("ZIP için indirilemedi:", resolvedUrl);
-                    }
+                    } catch (e) {}
                 }
             }
 
             if (addedCount === 0) {
-                alert("Tarayıcı kısıtlaması nedeniyle bu medya için doğrudan ZIP oluşturulamadı sevgilim.");
+                alert("Tarayıcı kısıtlaması nedeniyle doğrudan ZIP oluşturulamadı sevgilim.");
                 return;
             }
 
@@ -2432,7 +2022,7 @@
                 return;
             }
 
-            const files = Array.from(fileInput.files);
+            const files = Array.from(fileInput.files).filter(f => !isAaeMedia(f.name));
             if (progressText) {
                 progressText.classList.remove('hidden');
                 progressText.innerText = "Medyalar hazırlanıyor ve yükleniyor...";
@@ -2440,14 +2030,13 @@
 
             for (let fIndex = 0; fIndex < files.length; fIndex++) {
                 const file = files[fIndex];
-                const isVideo = file.type.startsWith('video');
+                const isVideo = file.type.startsWith('video') || VIDEO_EXT_RE.test(file.name);
                 const fileDate = extractFilenameDate(file.name);
 
                 let base64Data = null;
                 try {
                     base64Data = await readFileAsBase64(file);
                 } catch (err) {
-                    console.error("Dosya okunamadı:", file.name);
                     continue;
                 }
 
@@ -2455,7 +2044,7 @@
                 let successDiskIndex = 0;
 
                 for (let attempt = 0; attempt < driveEndpoints.length; attempt++) {
-                    let chosenDisk = driveEndpoints[attempt];
+                    const chosenDisk = driveEndpoints[attempt];
                     showSyncToast("Yükleniyor...", `[${fIndex + 1}/${files.length}] ${chosenDisk.name} deneniyor...`, true);
 
                     try {
@@ -2476,19 +2065,11 @@
                                 const match = jsonResult.url.match(/\/d\/([a-zA-Z0-9_-]+)/);
                                 if (match) rawId = match[1];
                             }
-                            
-                            if (rawId) {
-                                uploadedUrl = `https://lh3.googleusercontent.com/d/${rawId}=w1000`;
-                            } else {
-                                uploadedUrl = jsonResult.url;
-                            }
-
+                            uploadedUrl = rawId ? `https://lh3.googleusercontent.com/d/${rawId}=w1000` : jsonResult.url;
                             successDiskIndex = attempt;
                             break;
                         }
-                    } catch (e) {
-                        console.log(`Disk ${attempt + 1} yanıt vermedi, sonrakine geçiliyor...`);
-                    }
+                    } catch (e) {}
                 }
 
                 const finalUrl = uploadedUrl || base64Data;
@@ -2508,6 +2089,7 @@
         }
 
         function saveMediaItem(author, type, url, caption, diskId = 0, customDate = null) {
+            if (isAaeMedia(url) || isAaeMedia(caption)) return;
             const newMedia = {
                 id: Date.now() + Math.random(),
                 author: author,
@@ -2519,21 +2101,16 @@
             };
 
             galleryList.unshift(newMedia);
-            
             try {
                 localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
-            } catch (err) {
-                console.warn("Storage limiti aşıldı, bulut yedeklemesi devrede.");
-            }
+            } catch (err) {}
 
             syncWithCloud();
-            
             const fileInput = document.getElementById('mediaFileInput');
             const captionInput = document.getElementById('mediaCaption');
             if (fileInput) fileInput.value = "";
             if (captionInput) captionInput.value = "";
             loadGallery();
-
             triggerNewMediaAlert(author);
         }
 
@@ -2556,6 +2133,12 @@
         }
 
         function closeLightbox() {
+            const vid = document.querySelector('#lightboxContentContainer video');
+            if (vid) {
+                vid.pause();
+                vid.removeAttribute('src');
+                vid.load();
+            }
             document.getElementById('lightboxModal').classList.add('hidden');
         }
 
@@ -2589,65 +2172,83 @@
             document.getElementById('lightboxDate').innerText = `📅 ${item.date}`;
             document.getElementById('lightboxCaption').innerText = `"${item.caption}"`;
 
-            const displayUrl = normalizeMediaUrl(item.url, 1200);
+            const displayUrl = normalizeMediaUrl(item.url, 1400);
+            const isVid = item.type === 'video' || VIDEO_EXT_RE.test(displayUrl);
 
-            if (item.type === 'video') {
+            if (isVid) {
                 container.innerHTML = `<video src="${displayUrl}" controls autoplay preload="metadata" playsinline class="max-h-[72vh] max-w-full rounded-2xl shadow-2xl object-contain"></video>`;
             } else {
                 container.innerHTML = `<img src="${displayUrl}" decoding="async" referrerpolicy="no-referrer" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://placehold.co/600x600/170817/ff3366?text=Görsel+Önizleme';" alt="Anı" class="max-h-[72vh] max-w-full rounded-2xl shadow-2xl object-contain">`;
             }
         }
 
-        function showMoreGalleryItems() {
-            galleryVisibleCount += GALLERY_PAGE_SIZE;
-            loadGallery();
+        function appendMoreGalleryItems() {
+            const filteredList = getFilteredGalleryItems();
+            if (galleryVisibleCount >= filteredList.length) return;
+            const prevCount = galleryVisibleCount;
+            galleryVisibleCount = Math.min(filteredList.length, galleryVisibleCount + GALLERY_BATCH_SIZE);
+            renderGallerySlice(filteredList.slice(prevCount, galleryVisibleCount));
+            updateGalleryPager(filteredList.length);
         }
 
         function showAllGalleryItems() {
-            const total = getFilteredGalleryItems().length;
-            galleryVisibleCount = Math.max(total, GALLERY_PAGE_SIZE);
-            loadGallery();
+            const filteredList = getFilteredGalleryItems();
+            const prevCount = galleryVisibleCount;
+            galleryVisibleCount = filteredList.length;
+            renderGallerySlice(filteredList.slice(prevCount, galleryVisibleCount));
+            updateGalleryPager(filteredList.length);
         }
 
-        function loadGallery() {
-            const container = document.getElementById('galleryContainer');
+        function updateGalleryPager(totalFiltered) {
             const countText = document.getElementById('galleryCountText');
-            if (!container) return;
-            container.innerHTML = "";
-
-            const filteredList = getFilteredGalleryItems();
-            const visibleList = filteredList.slice(0, galleryVisibleCount);
+            const sentinel = document.getElementById('gallerySentinel');
+            const shown = Math.min(galleryVisibleCount, totalFiltered);
 
             if (countText) {
-                if (filteredList.length > visibleList.length) {
-                    countText.innerText = `${visibleList.length} / ${filteredList.length} Medya`;
-                } else {
-                    countText.innerText = `${filteredList.length} Medya`;
-                }
+                countText.innerText = shown < totalFiltered ? `${shown} / ${totalFiltered} Medya` : `${totalFiltered} Medya`;
             }
 
-            if (filteredList.length === 0) {
-                container.innerHTML = `<p class="text-xs text-pink-300/50 italic col-span-full text-center py-12">Bu kategoride henüz medya yok. İlk anıyı sen yükle sevgilim! 📸</p>`;
-                return;
+            if (!sentinel) return;
+            if (shown < totalFiltered) {
+                const remaining = totalFiltered - shown;
+                sentinel.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-center gap-2 py-2">
+                        <button onclick="appendMoreGalleryItems()" class="px-4 py-2 bg-rose-600/80 hover:bg-rose-600 text-white font-bold rounded-xl text-xs transition-all">
+                            +${Math.min(GALLERY_BATCH_SIZE, remaining)} Daha Yükle
+                        </button>
+                        <button onclick="showAllGalleryItems()" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-pink-200 font-bold rounded-xl text-xs transition-all">
+                            Hepsini Göster (${totalFiltered})
+                        </button>
+                    </div>
+                `;
+            } else {
+                sentinel.innerHTML = totalFiltered > 0 ? `Tüm ${totalFiltered} anı yüklendi 💖` : "";
             }
+        }
+
+        function renderGallerySlice(sliceItems) {
+            const container = document.getElementById('galleryContainer');
+            if (!container) return;
 
             const fragment = document.createDocumentFragment();
 
-            visibleList.forEach(item => {
+            sliceItems.forEach(item => {
                 const authorBadge = item.author === 'Elif' ? '🌸 Elif' : '💙 Türkay';
                 const card = document.createElement('div');
-                card.className = "relative group rounded-2xl overflow-hidden bg-black/40 border border-white/10 aspect-square cursor-pointer shadow-md hover:border-rose-500/50 transition-all";
+                card.className = "ios-photo-card relative group rounded-xl sm:rounded-2xl overflow-hidden bg-black/50 border border-white/10 aspect-square cursor-pointer hover:border-rose-500/60 transition-colors";
                 card.onclick = () => openLightbox(item.id);
 
                 const displayUrl = normalizeMediaUrl(item.url, 480);
+                const isVid = item.type === 'video' || VIDEO_EXT_RE.test(displayUrl);
 
                 let previewInner = "";
-                if (item.type === 'video') {
-                    const safeTitle = String(item.caption || "Video").replace(/"/g, "&quot;");
+                if (isVid) {
+                    const fileLabel = (displayUrl.split("/").pop() || item.caption || "Video").replace(/"/g, """);
                     previewInner = `
-                        <div class="w-full h-full bg-gradient-to-br from-[#2a1029] via-[#170817] to-[#0c040d] flex flex-col items-center justify-center p-3 text-center">
-                            <span class="w-12 h-12 rounded-full bg-rose-600/80 text-white flex items-center justify-center text-base shadow-lg mb-2">▶️</span>
-                            <span class="text-[10px] text-pink-200/80 line-clamp-2 font-mono">${safeTitle}</span>
+                        <video src="${displayUrl}#t=0.5" preload="none" muted playsinline class="w-full h-full object-cover opacity-70"></video>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col items-center justify-center p-2 text-center">
+                            <span class="w-10 h-10 rounded-full bg-rose-600/90 text-white flex items-center justify-center text-sm shadow-lg">▶</span>
+                            <span class="mt-1.5 text-[9px] text-pink-100/85 line-clamp-1 font-mono px-1">${fileLabel}</span>
                         </div>
                     `;
                 } else {
@@ -2656,70 +2257,57 @@
 
                 card.innerHTML = `
                     ${previewInner}
-                    <div class="absolute top-2 left-2 z-10">
-                        <span class="px-2 py-0.5 bg-black/65 backdrop-blur-md text-[9px] font-bold text-white rounded-full border border-white/20 shadow">
+                    <div class="absolute top-1.5 left-1.5 z-10">
+                        <span class="px-1.5 py-0.5 bg-black/65 text-[8px] font-bold text-white rounded-full border border-white/15">
                             ${authorBadge}
                         </span>
                     </div>
-                    ${item.type === 'video' ? '<span class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/70 text-[9px] text-cyan-300 font-mono rounded z-10">VİDEO</span>' : ''}
+                    ${isVid ? '<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 bg-black/75 text-[8px] text-cyan-300 font-mono rounded z-10">VİDEO</span>' : ''}
                 `;
                 fragment.appendChild(card);
             });
 
             container.appendChild(fragment);
-
-            if (filteredList.length > visibleList.length) {
-                const remaining = filteredList.length - visibleList.length;
-                const pagerBar = document.createElement('div');
-                pagerBar.className = "col-span-full flex flex-wrap items-center justify-center gap-3 pt-4";
-                pagerBar.innerHTML = `
-                    <button onclick="showMoreGalleryItems()" class="px-5 py-2.5 bg-gradient-to-r from-rose-600 to-amber-600 hover:opacity-90 text-white font-bold rounded-xl text-xs transition-all shadow-md">
-                        Daha Fazla Göster (+${Math.min(GALLERY_PAGE_SIZE, remaining)} / ${remaining} kaldı)
-                    </button>
-                    <button onclick="showAllGalleryItems()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-pink-200 font-bold rounded-xl text-xs transition-all border border-white/10">
-                        Tümünü Göster (${filteredList.length})
-                    </button>
-                `;
-                container.appendChild(pagerBar);
-            }
         }
 
+        function setupGalleryScrollObserver() {
+            if (galleryObserver) {
+                galleryObserver.disconnect();
+                galleryObserver = null;
+            }
+            const sentinel = document.getElementById('gallerySentinel');
+            if (!sentinel || !('IntersectionObserver' in window)) return;
 
-        function topluFotoEkle() {
-            const area = document.getElementById('bulkMediaUrls');
-            const authorSel = document.getElementById('bulkMediaAuthor');
-            if (!area) return;
-            const lines = area.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-            if (lines.length === 0) {
-                alert("Lütfen en az bir fotoğraf linki veya dosya yolu gir.");
+            galleryObserver = new IntersectionObserver((entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        const total = getFilteredGalleryItems().length;
+                        if (galleryVisibleCount < total) {
+                            appendMoreGalleryItems();
+                        }
+                    }
+                }
+            }, { rootMargin: "450px 0px" });
+
+            galleryObserver.observe(sentinel);
+        }
+
+        function loadGallery() {
+            const container = document.getElementById('galleryContainer');
+            if (!container) return;
+            container.innerHTML = "";
+
+            const filteredList = getFilteredGalleryItems();
+            if (filteredList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-pink-300/50 italic col-span-full text-center py-12">Bu kategoride henüz medya yok. İlk anıyı sen yükle sevgilim! 📸</p>`;
+                updateGalleryPager(0);
                 return;
             }
-            const author = authorSel ? authorSel.value : 'Türkay';
-            let added = 0;
-            lines.forEach(raw => {
-                const isVid = /\.(mp4|mov|webm|m4v)(\?|$)/i.test(raw);
-                const fileName = raw.split('/').pop()?.split('?')[0] || '';
-                const fDate = extractFilenameDate(fileName);
-                galleryList.unshift({
-                    id: Date.now() + Math.random(),
-                    author,
-                    type: isVid ? 'video' : 'image',
-                    url: raw,
-                    caption: "Anımız ✨",
-                    date: fDate,
-                    diskId: 0
-                });
-                added++;
-            });
-            try {
-                localStorage.setItem('our_gallery_v1', JSON.stringify(galleryList));
-            } catch (e) {}
-            syncWithCloud();
-            area.value = "";
-            loadGallery();
-            if (added > 0) {
-                showSyncToast("Galeri Güncellendi ✔", `${added} fotoğraf/medya eklendi 💖`, false);
-            }
+
+            const initialSlice = filteredList.slice(0, galleryVisibleCount);
+            renderGallerySlice(initialSlice);
+            updateGalleryPager(filteredList.length);
+            setupGalleryScrollObserver();
         }
 
         // --- BUCKET LIST ---
@@ -2782,7 +2370,7 @@
             loadMedicineTracker();
             loadBottles();
             loadDictionary();
-            loadGallery();
+            reloadLocalGalleryFolder();
             loadBucketList();
             renderPlaylistMenu();
         }
